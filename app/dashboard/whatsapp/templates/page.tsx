@@ -29,8 +29,8 @@ const STATUS_STYLE: Record<string, string> = {
     PENDING: 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400',
     IN_APPEAL: 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400',
     REJECTED: 'border-destructive/20 bg-destructive/10 text-destructive',
-    DISABLED: 'border-slate-500/20 bg-slate-500/10 text-slate-500',
-    PAUSED: 'border-slate-400/20 bg-slate-400/10 text-muted-foreground',
+    DISABLED: 'border-muted-foreground/20 bg-muted text-muted-foreground',
+    PAUSED: 'border-muted-foreground/20 bg-muted/60 text-muted-foreground',
 };
 
 const TABS: { value: string; label: string }[] = [
