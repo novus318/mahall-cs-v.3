@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-export const API_URL = 'https://api.tmj.org.in/api';
+export const API_URL = 'http://localhost:5000/api';
 
-// export const API_URL = 'https://api.tmj.org.in/api';
+// export const API_URL = 'http://localhost:5000/api';
 
 function getFromStorage(key: string): string | null {
     if (typeof window === 'undefined') return null;
