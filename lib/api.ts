@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-export const API_URL = 'http://localhost:5000/api';
+export const API_URL = 'https://bk.vellapmahal.in/api';
 
-// export const API_URL = 'http://localhost:5000/api';
+// export const API_URL = 'https://bk.vellapmahal.in/api';
 
 function getFromStorage(key: string): string | null {
     if (typeof window === 'undefined') return null;
