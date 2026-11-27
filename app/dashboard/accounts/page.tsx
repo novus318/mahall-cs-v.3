@@ -285,40 +285,53 @@ export default function AccountsPage() {
                                 <TableHead className="w-12.5 font-semibold text-xs uppercase tracking-wider">#</TableHead>
                                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Account Name</TableHead>
                                 <TableHead className="w-25 font-semibold text-xs uppercase tracking-wider">Type</TableHead>
+                                <TableHead className="font-semibold text-xs uppercase tracking-wider">Account</TableHead>
                                 <TableHead className="text-right h-9 text-xs font-semibold">Balance</TableHead>
                                 <TableHead className="text-right h-9 text-xs font-semibold w-[100px]">Action</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {loading ? (
-                                <TableRow><TableCell colSpan={6} className="h-24 text-center"><Loader2 className="animate-spin mx-auto h-6 w-6 text-muted-foreground" /></TableCell></TableRow>
+                                <TableRow><TableCell colSpan={7} className="h-24 text-center"><Loader2 className="animate-spin mx-auto h-6 w-6 text-muted-foreground" /></TableCell></TableRow>
                             ) : filteredAccounts.length === 0 ? (
-                                <TableRow><TableCell colSpan={6} className="h-24 text-center text-muted-foreground text-sm">No accounts found.</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={7} className="h-24 text-center text-muted-foreground text-sm">No accounts found.</TableCell></TableRow>
                             ) : (
-                                filteredAccounts.map((acc) => (
+                                filteredAccounts.map((acc, index) => (
                                     <TableRow key={acc._id} className="group hover:bg-muted/50 cursor-pointer" onClick={() => router.push(`/dashboard/accounts/${acc._id}`)}>
                                         <TableCell className="py-3 text-center" onClick={(e) => e.stopPropagation()}>
                                             <div className={`mx-auto flex h-9 w-9 items-center justify-center rounded-lg ${acc.type === 'BANK' ? 'bg-chart-3/10 text-chart-3' : 'bg-chart-1/10 text-chart-1'}`}>
                                                 {acc.type === 'BANK' ? <Building2 className="h-4 w-4" /> : <Banknote className="h-4 w-4" />}
                                             </div>
                                         </TableCell>
+                                        <TableCell className="py-3 text-sm text-muted-foreground tabular-nums">{index + 1}</TableCell>
                                         <TableCell className="py-3">
                                             <div className="flex flex-col">
                                                 <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                                                     {acc.name}
                                                     {acc.isPrimary && <Star className="h-3.5 w-3.5 fill-chart-2 text-chart-2" />}
                                                 </span>
-                                                <span className="text-xs text-muted-foreground">{acc.type}</span>
+                                                <span className="text-xs text-muted-foreground">{acc.holderName}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="py-3 text-sm text-muted-foreground">{acc.holderName}</TableCell>
+                                        <TableCell className="py-3">
+                                            <Badge
+                                                variant="outline"
+                                                className={acc.type === 'BANK'
+                                                    ? 'border-chart-3/30 bg-chart-3/10 text-chart-3'
+                                                    : 'border-chart-1/30 bg-chart-1/10 text-chart-1'}
+                                            >
+                                                {acc.type === 'BANK' ? 'Bank' : 'Cash'}
+                                            </Badge>
+                                        </TableCell>
                                         <TableCell className="py-3 text-xs text-muted-foreground">
                                             {acc.type === 'BANK' ? (
                                                 <div className="flex flex-col">
                                                     <span className="font-medium text-foreground">{acc.bankName}</span>
                                                     <span className="font-mono text-muted-foreground">{acc.accountNumber}</span>
                                                 </div>
-                                            ) : '-'}
+                                            ) : (
+                                                <span className="text-muted-foreground">nil</span>
+                                            )}
                                         </TableCell>
                                         <TableCell className={`text-right py-3 text-sm font-semibold tabular-nums ${acc.balance < 0 ? 'text-destructive' : 'text-foreground'}`}>
                                             ₹{acc.balance.toLocaleString()}
