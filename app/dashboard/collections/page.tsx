@@ -59,6 +59,11 @@ export default function CollectionsPage() {
     )
 }
 
+function todayLocal() {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 function CollectionTable({ type }: { type: 'House' | 'Member' }) {
     const [dues, setDues] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
@@ -78,6 +83,7 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
     const [payingDue, setPayingDue] = useState<any>(null)
     const [isPayOpen, setIsPayOpen] = useState(false)
     const [paymentAmount, setPaymentAmount] = useState<number>(0)
+    const [paymentDate, setPaymentDate] = useState<string>(todayLocal())
     const [accounts, setAccounts] = useState<any[]>([])
     const [selectedAccount, setSelectedAccount] = useState<string>("")
     const [loadingAccounts, setLoadingAccounts] = useState(false)
@@ -163,17 +169,29 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
     const openPayDialog = (due: any) => {
         setPayingDue(due)
         setPaymentAmount(due.amount - due.paidAmount)
+        setPaymentDate(todayLocal())
         setIsPayOpen(true)
     }
 
     const handleConfirmPay = async () => {
         if (!payingDue || !selectedAccount) return
 
+        const remaining = payingDue.amount - payingDue.paidAmount
+        if (!paymentAmount || paymentAmount <= 0) {
+            toast.error("Enter a payment amount greater than zero")
+            return
+        }
+        if (paymentAmount > remaining) {
+            toast.error(`Amount cannot exceed the remaining due (₹${remaining})`)
+            return
+        }
+
         setPaying(true)
         try {
             await payDue({
                 dueId: payingDue._id,
                 amount: Number(paymentAmount),
+                date: paymentDate,
                 accountId: selectedAccount,
                 paymentMethod: 'Cash'
             })
@@ -574,10 +592,23 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
                                 <Label>Amount to Pay</Label>
                                 <Input
                                     type="number"
+                                    min={1}
                                     value={paymentAmount}
                                     onChange={(e) => setPaymentAmount(Number(e.target.value))}
                                     max={payingDue.amount - payingDue.paidAmount}
-                                    disabled={payingDue.frequency !== 'Yearly'}
+                                />
+                                <p className="text-[10px] text-muted-foreground">
+                                    Remaining: ₹{payingDue.amount - payingDue.paidAmount}. Enter a smaller amount to record a partial payment.
+                                </p>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label>Payment Date</Label>
+                                <Input
+                                    type="date"
+                                    value={paymentDate}
+                                    max={todayLocal()}
+                                    onChange={(e) => setPaymentDate(e.target.value)}
                                 />
                             </div>
 

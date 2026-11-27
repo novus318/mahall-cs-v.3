@@ -161,7 +161,7 @@ export const getCollectionPeriods = async () => (await api.get('/collections/per
 export const generateDue = async (data: { entityType: 'House' | 'Member', entityId: string, period: string }) =>
     (await api.post('/collections/generate/single', data)).data;
 
-export const payDue = async (data: { dueId: string, amount: number, accountId: string, paymentMethod?: string }) =>
+export const payDue = async (data: { dueId: string, amount: number, date?: string, accountId: string, paymentMethod?: string }) =>
     (await api.post('/collections/pay', data)).data;
 
 // --- Accounts ---
