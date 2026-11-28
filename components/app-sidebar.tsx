@@ -86,7 +86,7 @@ const data = {
               url: "/dashboard/accounts",
             },
             {
-              title: "Payments",
+              title: "Payments (Expenses)",
               url: "/dashboard/payments",
             },
             {
@@ -94,7 +94,7 @@ const data = {
               url: "/dashboard/receipts",
             },
             {
-              title: "Collections (Dues)",
+              title: "Tuition Fee (Dues)",
               url: "/dashboard/collections",
             },
             {
@@ -106,7 +106,7 @@ const data = {
               url: "/dashboard/transactions",
             },
             {
-              title: "Payables (Loans)",
+              title: "Loans",
               url: "/dashboard/payables",
             },
             {

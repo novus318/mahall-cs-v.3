@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label"
 
 // Member dues are the tuition fee collected from students
 const COLLECTION_LABEL: Record<'Member' | 'House', string> = {
-    Member: 'Tuition Fee',
+    Member: 'Member',
     House: 'House'
 }
 
@@ -28,9 +28,9 @@ export default function CollectionsPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent px-3 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-                        Finances · Collections
+                        Finances · Tuition Fee Collections
                     </span>
-                    <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Collections</h2>
+                    <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Tuition Fee</h2>
                     <p className="mt-2 text-sm text-muted-foreground">Manage and monitor all collected dues.</p>
                 </div>
                 <Link href="/dashboard/whatsapp/reminders">
