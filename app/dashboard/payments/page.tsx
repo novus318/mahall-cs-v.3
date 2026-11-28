@@ -211,7 +211,7 @@ export default function PaymentsPage() {
                                     <TableRow className="hover:bg-transparent">
                                         <TableHead className="w-[110px] font-semibold text-xs uppercase tracking-wider">Voucher No</TableHead>
                                         <TableHead className="w-[150px] font-semibold text-xs uppercase tracking-wider">Date & Time</TableHead>
-                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Payee / Supplier</TableHead>
+                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Paid To / Credit From</TableHead>
                                         <TableHead className="w-[150px] font-semibold text-xs uppercase tracking-wider">Category</TableHead>
                                         <TableHead className="w-[150px] font-semibold text-xs uppercase tracking-wider">Account</TableHead>
                                         <TableHead className="text-right w-[130px] font-semibold text-xs uppercase tracking-wider">Amount</TableHead>
@@ -236,8 +236,10 @@ export default function PaymentsPage() {
                                                 </TableCell>
                                                 <TableCell className="font-medium">
                                                     <div className="flex flex-col leading-tight">
-                                                        <span>{payment.payee?.name || '-'}</span>
-                                                        {payment.payee?.type && <span className="text-[10px] text-muted-foreground uppercase">{payment.payee.type}</span>}
+                                                        <span>{payment?.payee || '-'}</span>
+                                                        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                                                            {payment.status === 'PENDING' ? 'Credit From' : payment.status === 'COMPLETED' ? 'Paid To' : ''}
+                                                        </span>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
