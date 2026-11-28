@@ -8,12 +8,13 @@ import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { CalendarIcon, Loader2, Save, Plus, ArrowLeft, Trash2 } from 'lucide-react';
+import { CalendarIcon, Loader2, Save, Plus, ArrowLeft, Trash2, CreditCard } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import api from '@/lib/axios';
 import { toast } from 'sonner';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog,AlertDialogDescription, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -38,6 +39,7 @@ export default function EditPaymentPage() {
     const [creatingCategory, setCreatingCategory] = useState(false);
 
     // Form State
+    // `date` always carries BOTH the calendar date and the time
     const [date, setDate] = useState<Date>();
     const [accountId, setAccountId] = useState('');
     const [categoryId, setCategoryId] = useState('');
@@ -45,7 +47,7 @@ export default function EditPaymentPage() {
     const [payeeContact, setPayeeContact] = useState(''); // Added
     const [description, setDescription] = useState('');
     const [receiptNo, setReceiptNo] = useState(''); // Just for display
-    const [paymentStatus, setPaymentStatus] = useState('PENDING');
+    const [paymentStatus, setPaymentStatus] = useState<'PENDING' | 'COMPLETED' | 'DELETED'>('PENDING');
     const [items, setItems] = useState<{ description: string, amount: string }[]>([
         { description: '', amount: '' }
     ]);
@@ -53,6 +55,13 @@ export default function EditPaymentPage() {
     // Action states
     const [actionLoading, setActionLoading] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [isRevertDialogOpen, setIsRevertDialogOpen] = useState(false);
+    const [isCompleteDialogOpen, setIsCompleteDialogOpen] = useState(false);
+    const [settleAccountId, setSettleAccountId] = useState('');
+    const [settleDate, setSettleDate] = useState<Date | undefined>();
+
+    const isCompleted = paymentStatus === 'COMPLETED';
+    const isPending = paymentStatus === 'PENDING';
 
     useEffect(() => {
         const loadData = async () => {
@@ -69,14 +78,15 @@ export default function EditPaymentPage() {
 
                 // Pre-fill Form
                 const payment = payRes.data.data;
-                setDate(new Date(payment.date));
-                setAccountId(payment.account?._id || payment.account);
+                const voucherDate = new Date(payment.date);
+                setDate(voucherDate);
+                setAccountId(payment.account?._id || payment.account || '');
                 setCategoryId(payment.category?._id || payment.category);
                 setPayee(payment.payee);
                 setPayeeContact(payment.payeeContact || ''); // Added
                 setDescription(payment.description || '');
                 setReceiptNo(payment.receiptNo);
-                setPaymentStatus(payment.status || 'PENDING');
+                setPaymentStatus((payment.status || 'PENDING') as 'PENDING' | 'COMPLETED' | 'DELETED');
 
                 if (payment.items && payment.items.length > 0) {
                     setItems(payment.items.map((i: any) => ({
@@ -119,15 +129,69 @@ export default function EditPaymentPage() {
     // I will write the FULL file assuming `api.get('/payments/' + params.id)` works.
     // I will add that route immediately.
 
+    // The voucher keeps the picked date together with the current time of day
+    const [dateOpen, setDateOpen] = useState(false);
+    const [settleDateOpen, setSettleDateOpen] = useState(false);
+
+    const mergeSettleDay = (day: Date) => {
+        const now = new Date();
+        const merged = new Date(day);
+        merged.setHours(now.getHours(), now.getMinutes(), 0, 0);
+        setSettleDate(merged);
+    };
+
+    // Switching the status toggle: Pending (credit purchase) <-> Completed (paid)
+    const handleStatusToggle = (checked: boolean) => {
+        if (paymentStatus === 'DELETED') return;
+
+        if (checked && isPending) {
+            // Completing a pending payment requires the account it is settled from
+            setSettleAccountId(accountId || '');
+            setSettleDate(date);
+            setIsCompleteDialogOpen(true);
+            return;
+        }
+
+        if (!checked && isCompleted) {
+            setIsRevertDialogOpen(true);
+        }
+    };
+
     const handleMarkAsPaid = async () => {
+        if (!settleAccountId) {
+            toast.error("Select the account that settles this payment");
+            return;
+        }
+
         setActionLoading(true);
         try {
-            await api.put(`/payments/${params.id}/mark-paid`, {});
+            await api.put(`/payments/${params.id}/mark-paid`, {
+                accountId: settleAccountId,
+                date: settleDate || date,
+            });
             toast.success("Payment marked as completed");
             setPaymentStatus('COMPLETED');
+            setAccountId(settleAccountId);
+            setIsCompleteDialogOpen(false);
             router.push('/dashboard/payments');
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to mark payment as paid");
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const handleRevertToPending = async () => {
+        setActionLoading(true);
+        try {
+            await api.put(`/payments/${params.id}/revert-pending`, {});
+            toast.success("Payment reverted to pending (on credit)");
+            setPaymentStatus('PENDING');
+            setAccountId('');
+            setIsRevertDialogOpen(false);
+            router.push('/dashboard/payments');
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to revert payment");
         } finally {
             setActionLoading(false);
         }
@@ -213,10 +277,14 @@ export default function EditPaymentPage() {
                     <Button variant="ghost" size="icon" onClick={() => router.back()} className="mt-1 sm:mt-0"><ArrowLeft className="h-5 w-5" /></Button>
                     <div>
                         <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent px-3 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-                            Expense · Edit Payment
+                            {isCompleted ? "Expense · Edit Payment" : "Expense · Credit Purchase"}
                         </span>
-                        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mt-2">Update Payment</h2>
-                        <p className="text-muted-foreground text-sm mt-1">Modify payment details.</p>
+                        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mt-2">
+                            {isCompleted ? "Update Payment" : "Update Purchase (On Credit)"}
+                        </h2>
+                        <p className="text-muted-foreground text-sm mt-1">
+                            {isCompleted ? "Modify payment details." : "Modify the credit purchase details."}
+                        </p>
                     </div>
                 </div>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
@@ -241,11 +309,6 @@ export default function EditPaymentPage() {
             {/* Action Buttons for Pending/Completed Payments - Hide for DELETED */}
             {paymentStatus !== 'DELETED' && (
                 <div className="flex flex-wrap gap-2">
-                    {paymentStatus === 'PENDING' && (
-                        <Button variant="default" size="sm" className="bg-primary hover:bg-primary/90" onClick={handleMarkAsPaid} disabled={actionLoading}>
-                            <CheckCircle className="h-4 w-4 mr-1" /> Mark as Paid
-                        </Button>
-                    )}
                     <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => setIsDeleteDialogOpen(true)} disabled={actionLoading}>
                         <Trash2 className="h-4 w-4 mr-1" /> Delete
                     </Button>
@@ -253,12 +316,38 @@ export default function EditPaymentPage() {
             )}
 
             <Card className="border-border shadow-sm bg-card">
+                {/* Payment Status Toggle - Top of the voucher */}
+                <div className="bg-muted/30 p-4 sm:p-6 border-b border-border">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payment Status</Label>
+                            <p className="text-xs text-muted-foreground max-w-xl">
+                                {isCompleted
+                                    ? "Completed — the amount was deducted from the selected account."
+                                    : "Pending — recorded as a credit purchase (goods received on credit). No account is debited until it is settled later."}
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 shrink-0">
+                            <span className={`text-xs font-semibold ${!isCompleted ? 'text-chart-4' : 'text-muted-foreground'}`}>Pending</span>
+                            <Switch
+                                checked={isCompleted}
+                                onCheckedChange={handleStatusToggle}
+                                disabled={paymentStatus === 'DELETED'}
+                                className="data-[state=checked]:bg-primary"
+                            />
+                            <span className={`text-xs font-semibold ${isCompleted ? 'text-chart-1' : 'text-muted-foreground'}`}>Completed</span>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Header Section: Voucher Details */}
                 <div className="bg-muted/30 p-4 sm:p-6 border-b border-border">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
-                        <div className="space-y-1">
-                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Voucher Date</Label>
-                            <Popover>
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                                {isCompleted ? "Payment Date" : "Purchase Date"}
+                            </Label>
+                            <Popover open={dateOpen} onOpenChange={setDateOpen}>
                                 <PopoverTrigger asChild>
                                     <Button
                                         variant={"ghost"}
@@ -275,33 +364,26 @@ export default function EditPaymentPage() {
                                     <Calendar
                                         mode="single"
                                         selected={date}
-                                        onSelect={(d) => d && setDate(d)}
+                                        onSelect={(d) => {
+                                            if (d) {
+                                                // Keep the current time of day on the picked date
+                                                const now = new Date();
+                                                const merged = new Date(d);
+                                                merged.setHours(now.getHours(), now.getMinutes(), 0, 0);
+                                                setDate(merged);
+                                            }
+                                            setDateOpen(false);
+                                        }}
                                         initialFocus
                                     />
                                 </PopoverContent>
                             </Popover>
+                            <p className="text-[10px] text-muted-foreground pt-1">
+                                {date ? `Time on voucher: ${format(date, 'h:mm a')}` : 'Time is recorded automatically as the current time.'}
+                            </p>
                         </div>
 
                         <div className="space-y-1 md:col-span-2">
-                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Paid From (Credit Account)</Label>
-                            <Select value={accountId} onValueChange={setAccountId}>
-                                <SelectTrigger className="w-full rounded-none border-0 border-b-2 border-input bg-transparent px-0 py-3 h-auto shadow-none">
-                                    <SelectValue placeholder="Select Bank/Cash Account" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {accounts.map(acc => (
-                                        <SelectItem key={acc._id} value={acc._id}>
-                                            <span className="flex justify-between w-full gap-4">
-                                                <span>{acc.name}</span>
-                                                <span className="text-muted-foreground font-mono">₹{acc.balance.toLocaleString()}</span>
-                                            </span>
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="space-y-1">
                             <div className="flex items-center justify-between">
                                 <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</Label>
                                 <Dialog open={isCategoryDialogOpen} onOpenChange={setIsCategoryDialogOpen}>
@@ -345,28 +427,60 @@ export default function EditPaymentPage() {
                                 </SelectContent>
                             </Select>
                         </div>
-                    </div>
 
-                    <div className="mt-5 pt-4 border-t border-border">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                            <div className="space-y-1">
-                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payee (Paid To)</Label>
-                                <Input
-                                    placeholder="Enter Name of Person or Entity..."
-                                    className={underlineInput}
-                                    value={payee}
-                                    onChange={(e) => setPayee(e.target.value)}
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact Number</Label>
-                                <Input
-                                    placeholder="Enter Mobile Number..."
-                                    className={underlineInput}
-                                    value={payeeContact}
-                                    onChange={(e) => setPayeeContact(e.target.value)}
-                                />
-                            </div>
+                        <div className="space-y-1 md:col-span-2">
+                            {isCompleted ? (
+                                <>
+                                    <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Paid From (Account)</Label>
+                                    <Select value={accountId} onValueChange={setAccountId}>
+                                        <SelectTrigger className="w-full rounded-none border-0 border-b-2 border-input bg-transparent px-0 py-3 h-auto shadow-none">
+                                            <SelectValue placeholder="Select Bank/Cash Account" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {accounts.map(acc => (
+                                                <SelectItem key={acc._id} value={acc._id}>
+                                                    <span className="flex justify-between w-full gap-4">
+                                                        <span>{acc.name}</span>
+                                                        <span className="text-muted-foreground font-mono">₹{acc.balance.toLocaleString()}</span>
+                                                    </span>
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </>
+                            ) : (
+                                <>
+                                    <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Settlement (On Credit)</Label>
+                                    <div className="flex items-center gap-2 border-b-2 border-dashed border-input px-0 py-3 h-auto">
+                                        <CreditCard className="h-4 w-4 text-muted-foreground" />
+                                        <span className="text-sm text-muted-foreground">
+                                            No account — the account is selected when this purchase is paid later.
+                                        </span>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                                {isCompleted ? "Paid To (Payee)" : "Purchased From (Supplier)"}
+                            </Label>
+                            <Input
+                                placeholder={isCompleted ? "Enter Name of Person or Entity..." : "Enter Supplier / Vendor Name..."}
+                                className={underlineInput}
+                                value={payee}
+                                onChange={(e) => setPayee(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact Number</Label>
+                            <Input
+                                placeholder="Enter Mobile Number..."
+                                className={underlineInput}
+                                value={payeeContact}
+                                onChange={(e) => setPayeeContact(e.target.value)}
+                            />
                         </div>
                     </div>
                 </div>
@@ -444,7 +558,9 @@ export default function EditPaymentPage() {
                                     </td>
                                     <td className="px-4 sm:px-6 py-3 text-right">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Total Amount</span>
+                                            <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                                                {isCompleted ? "Total Amount" : "Amount Payable"}
+                                            </span>
                                             <span className="text-lg font-bold text-foreground font-mono">
                                                 ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </span>
@@ -460,9 +576,13 @@ export default function EditPaymentPage() {
                 {/* Footer Section: Narration & Actions */}
                 <div className="bg-muted/30 p-4 sm:p-6 border-t border-border space-y-4">
                     <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Narration / Remarks</Label>
+                        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            {isCompleted ? "Narration / Remarks" : "Notes / Terms (Optional)"}
+                        </Label>
                         <Input
-                            placeholder="Any additional notes or remarks for this voucher..."
+                            placeholder={isCompleted
+                                ? "Any additional notes or remarks for this voucher..."
+                                : "Purchase terms, due date or settlement notes..."}
                             className={underlineInput}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
@@ -473,9 +593,14 @@ export default function EditPaymentPage() {
                         <Button variant="outline" size="lg" className="w-full sm:w-auto" onClick={() => router.back()} disabled={loading}>
                             Cancel
                         </Button>
-                        <Button size="lg" className="w-full sm:w-auto shadow-sm bg-destructive hover:bg-destructive/90" onClick={async () => {
-                            if (!date || !accountId || !categoryId) {
-                                toast.error("Please fill required fields (Date, Account, Category)");
+                        <Button size="lg" className="w-full sm:w-auto shadow-sm bg-primary hover:bg-primary/90" onClick={async () => {
+                            if (!date || !categoryId) {
+                                toast.error("Please fill required fields (Date, Category)");
+                                return;
+                            }
+
+                            if (isCompleted && !accountId) {
+                                toast.error("Please select the account the payment is made from");
                                 return;
                             }
 
@@ -489,14 +614,14 @@ export default function EditPaymentPage() {
                             try {
                                 await api.put(`/payments/${params.id}`, {
                                     date,
-                                    accountId,
+                                    accountId: isCompleted ? accountId : undefined,
                                     categoryId,
                                     payee,
                                     payeeContact, // Added
                                     description,
                                     items: validItems
                                 });
-                                toast.success("Payment Updated Successfully");
+                                toast.success("Voucher Updated Successfully");
                                 router.push('/dashboard/payments');
                             } catch (error: any) {
                                 toast.error(error.response?.data?.message || "Failed to update payment");
@@ -505,11 +630,101 @@ export default function EditPaymentPage() {
                             }
                         }} disabled={loading}>
                             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                            Update Voucher
+                            {isCompleted ? 'Update Payment' : 'Update Purchase'}
                         </Button>
                     </div>
                 </div>
             </Card>
+
+            {/* Complete a pending (credit) payment */}
+            <Dialog open={isCompleteDialogOpen} onOpenChange={setIsCompleteDialogOpen}>
+                <DialogContent className="sm:max-w-[450px]">
+                    <DialogHeader>
+                        <DialogTitle>Complete Payment</DialogTitle>
+                        <DialogDescription>
+                            Settle this credit purchase now — choose the account it is paid from and when it was paid.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-2">
+                        <div className="space-y-1">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Paid From (Account)</Label>
+                            <Select value={settleAccountId} onValueChange={setSettleAccountId}>
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Select Bank/Cash Account" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {accounts.map(acc => (
+                                        <SelectItem key={acc._id} value={acc._id}>
+                                            <span className="flex justify-between w-full gap-4">
+                                                <span>{acc.name}</span>
+                                                <span className="text-muted-foreground font-mono">₹{acc.balance.toLocaleString()}</span>
+                                            </span>
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payment Date</Label>
+                                <Popover open={settleDateOpen} onOpenChange={setSettleDateOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button variant="outline" className="w-full justify-start text-left font-normal">
+                                            <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
+                                            {settleDate ? format(settleDate, "PPP") : <span>Pick a date</span>}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0">
+                                        <Calendar
+                                            mode="single"
+                                            selected={settleDate}
+                                            onSelect={(d) => {
+                                                if (d) mergeSettleDay(d);
+                                                setSettleDateOpen(false);
+                                            }}
+                                            initialFocus
+                                        />
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
+                            <div className="space-y-1">
+                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</Label>
+                                <div className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm text-muted-foreground">
+                                    {settleDate ? format(settleDate, 'h:mm a') : '--'}
+                                </div>
+                                <p className="text-[10px] text-muted-foreground">Current time is recorded automatically.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <DialogFooter className="gap-2 sm:justify-end">
+                        <Button variant="outline" onClick={() => setIsCompleteDialogOpen(false)} disabled={actionLoading}>Cancel</Button>
+                        <Button onClick={handleMarkAsPaid} disabled={actionLoading}>
+                            {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
+                            Mark as Paid
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Revert a completed payment back to a pending credit purchase */}
+            <AlertDialog open={isRevertDialogOpen} onOpenChange={setIsRevertDialogOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Revert to Pending?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This voucher was completed. Reverting it will return the amount to the account it was paid from and turn it back into a credit purchase.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={actionLoading}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleRevertToPending} disabled={actionLoading}>
+                            {actionLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                            Revert to Pending
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             {/* Delete Payment Confirmation Dialog */}
             <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>

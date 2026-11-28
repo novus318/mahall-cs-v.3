@@ -202,21 +202,21 @@ export default function PaymentsPage() {
                     </div>
 
                     <Card className="bg-card shadow-sm">
-                        <CardHeader className="border-b bg-muted/40 !pb-1 p-3">
+                        <CardHeader className="border-b bg-muted/40 p-4">
                             <CardTitle className="text-base font-semibold">Recent Payments</CardTitle>
                         </CardHeader>
-                        <div className="p-0">
-                            <Table>
+                        <div className="p-0 overflow-x-auto">
+                            <Table className="min-w-[900px]">
                                 <TableHeader className="bg-muted/40">
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead className="w-12.5 font-semibold text-xs uppercase tracking-wider">#</TableHead>
-                                        <TableHead className="w-27.5 font-semibold text-xs uppercase tracking-wider">Date</TableHead>
-                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Payee</TableHead>
-                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Category</TableHead>
-                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Account</TableHead>
-                                        <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Amount</TableHead>
-                                        <TableHead className="text-center font-semibold text-xs uppercase tracking-wider">Status</TableHead>
-                                        <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Action</TableHead>
+                                        <TableHead className="w-[110px] font-semibold text-xs uppercase tracking-wider">Voucher No</TableHead>
+                                        <TableHead className="w-[150px] font-semibold text-xs uppercase tracking-wider">Date & Time</TableHead>
+                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Payee / Supplier</TableHead>
+                                        <TableHead className="w-[150px] font-semibold text-xs uppercase tracking-wider">Category</TableHead>
+                                        <TableHead className="w-[150px] font-semibold text-xs uppercase tracking-wider">Account</TableHead>
+                                        <TableHead className="text-right w-[130px] font-semibold text-xs uppercase tracking-wider">Amount</TableHead>
+                                        <TableHead className="text-center w-[120px] font-semibold text-xs uppercase tracking-wider">Status</TableHead>
+                                        <TableHead className="text-right w-[100px] font-semibold text-xs uppercase tracking-wider">Action</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -227,10 +227,15 @@ export default function PaymentsPage() {
                                     ) : (
                                         payments.map((payment) => (
                                             <TableRow key={payment._id} className="hover:bg-muted/50 cursor-pointer" onClick={() => router.push(`/dashboard/payments/${payment._id}`)}>
-                                                <TableCell className="font-medium text-xs text-muted-foreground">{payment.receiptNo}</TableCell>
-                                                <TableCell className="text-xs">{format(new Date(payment.date), 'MMM d, yyyy')}</TableCell>
+                                                <TableCell className="font-mono text-xs text-muted-foreground">{payment.receiptNo}</TableCell>
+                                                <TableCell className="align-middle">
+                                                    <div className="flex flex-col leading-tight">
+                                                        <span className="text-xs font-medium">{format(new Date(payment.date), 'MMM d, yyyy')}</span>
+                                                        <span className="text-[11px] text-muted-foreground tabular-nums">{format(new Date(payment.date), 'h:mm a')}</span>
+                                                    </div>
+                                                </TableCell>
                                                 <TableCell className="font-medium">
-                                                    <div className="flex flex-col">
+                                                    <div className="flex flex-col leading-tight">
                                                         <span>{payment.payee?.name || '-'}</span>
                                                         {payment.payee?.type && <span className="text-[10px] text-muted-foreground uppercase">{payment.payee.type}</span>}
                                                     </div>
@@ -238,14 +243,20 @@ export default function PaymentsPage() {
                                                 <TableCell>
                                                     <Badge variant="secondary" className="font-normal text-xs">{payment.category?.name || '-'}</Badge>
                                                 </TableCell>
-                                                <TableCell className="text-sm text-muted-foreground">{payment.account?.name || '-'}</TableCell>
+                                                <TableCell className="text-sm">
+                                                    {payment.account?.name ? (
+                                                        <span className="text-muted-foreground">{payment.account.name}</span>
+                                                    ) : (
+                                                        <span className="text-xs italic text-muted-foreground">On Credit</span>
+                                                    )}
+                                                </TableCell>
                                                 <TableCell className="text-right font-semibold tabular-nums">₹{payment.amount.toLocaleString()}</TableCell>
                                                 <TableCell className="text-center">
                                                     <Badge
                                                         className={cn(
                                                             "font-normal text-xs border-0",
-                                                            payment.status === 'COMPLETED' && "bg-chart-1/10 text-chart-1",
-                                                            payment.status === 'PENDING' && "bg-chart-2/10 text-chart-2",
+                                                            payment.status === 'COMPLETED' && "bg-chart-1/15 text-chart-1",
+                                                            payment.status === 'PENDING' && "bg-chart-4/15 text-chart-4",
                                                             payment.status !== 'COMPLETED' && payment.status !== 'PENDING' && "bg-destructive/10 text-destructive"
                                                         )}
                                                     >

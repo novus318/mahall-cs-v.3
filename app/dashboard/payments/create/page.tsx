@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { Calendar as CalendarIcon, ArrowLeft, Plus, Trash2, Save, Loader2, IndianRupee } from 'lucide-react';
+import { Calendar as CalendarIcon, ArrowLeft, Plus, Trash2, Save, Loader2, IndianRupee, CreditCard } from 'lucide-react';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -33,6 +33,7 @@ export default function CreatePaymentPage() {
     const [creatingCategory, setCreatingCategory] = useState(false);
 
     // Form State
+    // `date` always carries BOTH the calendar date and the time (defaults to now)
     const [date, setDate] = useState<Date>(new Date());
     const [accountId, setAccountId] = useState('');
     const [categoryId, setCategoryId] = useState('');
@@ -115,9 +116,18 @@ export default function CreatePaymentPage() {
         return items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     };
 
+    // The voucher keeps the picked date together with the current time of day
+    const [dateOpen, setDateOpen] = useState(false);
+
     const handleSubmit = async () => {
-        if (!accountId || !categoryId || !payee) {
-            toast.error("Please fill all required fields (Account, Category, Payee)");
+        if (!categoryId || !payee) {
+            toast.error("Please fill all required fields (Category, Payee)");
+            return;
+        }
+
+        // The account is only needed when the payment is settled (completed)
+        if (isPaid && !accountId) {
+            toast.error("Please select the account the payment is made from");
             return;
         }
 
@@ -131,7 +141,7 @@ export default function CreatePaymentPage() {
         try {
             await api.post('/payments', {
                 date,
-                accountId,
+                accountId: isPaid ? accountId : undefined,
                 categoryId,
                 payee,
                 payeeContact,
@@ -139,7 +149,7 @@ export default function CreatePaymentPage() {
                 isPaid,
                 items: validItems.map(i => ({ description: i.description, amount: Number(i.amount) }))
             });
-            toast.success(isPaid ? "Payment completed successfully" : "Payment created as pending");
+            toast.success(isPaid ? "Payment completed successfully" : "Purchase recorded as pending (on credit)");
             router.push('/dashboard/payments');
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to create payment");
@@ -155,10 +165,16 @@ export default function CreatePaymentPage() {
                     <Button variant="ghost" size="icon" onClick={() => router.back()} className="mt-1 sm:mt-0"><ArrowLeft className="h-5 w-5" /></Button>
                     <div>
                         <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent px-3 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-                            Expense · New Payment
+                            {isPaid ? "Expense · New Payment" : "Expense · Credit Purchase"}
                         </span>
-                        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mt-2">Record Payment</h2>
-                        <p className="text-muted-foreground text-sm mt-1">Capture a new expense or payment entry.</p>
+                        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mt-2">
+                            {isPaid ? "Record Payment" : "Record Purchase (On Credit)"}
+                        </h2>
+                        <p className="text-muted-foreground text-sm mt-1">
+                            {isPaid
+                                ? "Capture a new expense or payment entry."
+                                : "Capture goods or services received on credit — settle it later from an account."}
+                        </p>
                     </div>
                 </div>
                 {nextReceipt && (
@@ -170,12 +186,37 @@ export default function CreatePaymentPage() {
             </div>
 
             <Card className="border-border shadow-sm bg-card">
+                {/* Payment Status Toggle - Top of the voucher */}
+                <div className="bg-muted/30 p-4 sm:p-6 border-b border-border">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payment Status</Label>
+                            <p className="text-xs text-muted-foreground max-w-xl">
+                                {isPaid
+                                    ? "Completed — the amount is deducted from the selected account right away."
+                                    : "Pending — recorded as a credit purchase (goods received on credit). No account is debited until it is settled later."}
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 shrink-0">
+                            <span className={`text-xs font-semibold ${!isPaid ? 'text-chart-4' : 'text-muted-foreground'}`}>Pending</span>
+                            <Switch
+                                checked={isPaid}
+                                onCheckedChange={setIsPaid}
+                                className="data-[state=checked]:bg-primary"
+                            />
+                            <span className={`text-xs font-semibold ${isPaid ? 'text-chart-1' : 'text-muted-foreground'}`}>Completed</span>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Header Section: Voucher Details */}
                 <div className="bg-muted/30 p-4 sm:p-6 border-b border-border">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
-                        <div className="space-y-1">
-                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Voucher Date</Label>
-                            <Popover>
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                                {isPaid ? "Payment Date" : "Purchase Date"}
+                            </Label>
+                            <Popover open={dateOpen} onOpenChange={setDateOpen}>
                                 <PopoverTrigger asChild>
                                     <Button
                                         variant={"ghost"}
@@ -192,33 +233,26 @@ export default function CreatePaymentPage() {
                                     <Calendar
                                         mode="single"
                                         selected={date}
-                                        onSelect={(d) => d && setDate(d)}
+                                        onSelect={(d) => {
+                                            if (d) {
+                                                // Keep the current time of day on the picked date
+                                                const now = new Date();
+                                                const merged = new Date(d);
+                                                merged.setHours(now.getHours(), now.getMinutes(), 0, 0);
+                                                setDate(merged);
+                                            }
+                                            setDateOpen(false);
+                                        }}
                                         initialFocus
                                     />
                                 </PopoverContent>
                             </Popover>
+                            <p className="text-[10px] text-muted-foreground pt-1">
+                                Time is recorded automatically as the current time ({date ? format(date, 'h:mm a') : '--'}).
+                            </p>
                         </div>
 
                         <div className="space-y-1 md:col-span-2">
-                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Paid From (Credit Account)</Label>
-                            <Select value={accountId} onValueChange={setAccountId}>
-                                <SelectTrigger className="w-full rounded-none border-0 border-b-2 border-input bg-transparent px-0 py-3 h-auto shadow-none">
-                                    <SelectValue placeholder="Select Bank/Cash Account" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {accounts.map(acc => (
-                                        <SelectItem key={acc._id} value={acc._id}>
-                                            <span className="flex justify-between w-full gap-4">
-                                                <span>{acc.name}</span>
-                                                <span className="text-muted-foreground font-mono">₹{acc.balance.toLocaleString()}</span>
-                                            </span>
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="space-y-1">
                             <div className="flex items-center justify-between">
                                 <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</Label>
                                 <Dialog open={isCategoryDialogOpen} onOpenChange={setIsCategoryDialogOpen}>
@@ -262,28 +296,60 @@ export default function CreatePaymentPage() {
                                 </SelectContent>
                             </Select>
                         </div>
-                    </div>
 
-                    <div className="mt-5 pt-4 border-t border-border">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                            <div className="space-y-1">
-                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payee (Paid To)</Label>
-                                <Input
-                                    placeholder="Enter Name of Person or Entity..."
-                                    className={underlineInput}
-                                    value={payee}
-                                    onChange={(e) => setPayee(e.target.value)}
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact Number (Optional)</Label>
-                                <Input
-                                    placeholder="Enter Mobile Number..."
-                                    className={underlineInput}
-                                    value={payeeContact}
-                                    onChange={(e) => setPayeeContact(e.target.value)}
-                                />
-                            </div>
+                        <div className="space-y-1 md:col-span-2">
+                            {isPaid ? (
+                                <>
+                                    <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Paid From (Account)</Label>
+                                    <Select value={accountId} onValueChange={setAccountId}>
+                                        <SelectTrigger className="w-full rounded-none border-0 border-b-2 border-input bg-transparent px-0 py-3 h-auto shadow-none">
+                                            <SelectValue placeholder="Select Bank/Cash Account" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {accounts.map(acc => (
+                                                <SelectItem key={acc._id} value={acc._id}>
+                                                    <span className="flex justify-between w-full gap-4">
+                                                        <span>{acc.name}</span>
+                                                        <span className="text-muted-foreground font-mono">₹{acc.balance.toLocaleString()}</span>
+                                                    </span>
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </>
+                            ) : (
+                                <>
+                                    <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Settlement (On Credit)</Label>
+                                    <div className="flex items-center gap-2 border-b-2 border-dashed border-input px-0 py-3 h-auto">
+                                        <CreditCard className="h-4 w-4 text-muted-foreground" />
+                                        <span className="text-sm text-muted-foreground">
+                                            No account — the account is selected when this purchase is paid later.
+                                        </span>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                                {isPaid ? "Paid To (Payee)" : "Purchased From (Supplier)"}
+                            </Label>
+                            <Input
+                                placeholder={isPaid ? "Enter Name of Person or Entity..." : "Enter Supplier / Vendor Name..."}
+                                className={underlineInput}
+                                value={payee}
+                                onChange={(e) => setPayee(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact Number (Optional)</Label>
+                            <Input
+                                placeholder="Enter Mobile Number..."
+                                className={underlineInput}
+                                value={payeeContact}
+                                onChange={(e) => setPayeeContact(e.target.value)}
+                            />
                         </div>
                     </div>
                 </div>
@@ -349,7 +415,9 @@ export default function CreatePaymentPage() {
                                     </td>
                                     <td className="px-4 sm:px-6 py-3 text-right">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Total Amount</span>
+                                            <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                                                {isPaid ? "Total Amount" : "Amount Payable"}
+                                            </span>
                                             <span className="text-lg font-bold text-foreground font-mono">
                                                 ₹{calculateTotal().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </span>
@@ -365,32 +433,17 @@ export default function CreatePaymentPage() {
                 {/* Footer Section: Narration & Actions */}
                 <div className="bg-muted/30 p-4 sm:p-6 border-t border-border space-y-4">
                     <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Narration / Remarks</Label>
+                        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            {isPaid ? "Narration / Remarks" : "Notes / Terms (Optional)"}
+                        </Label>
                         <Input
-                            placeholder="Any additional notes or remarks for this voucher..."
+                            placeholder={isPaid
+                                ? "Any additional notes or remarks for this voucher..."
+                                : "Purchase terms, due date or settlement notes..."}
                             className={underlineInput}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                         />
-                    </div>
-
-                    {/* Payment Status Toggle */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-background rounded-md border border-border">
-                        <div className="space-y-0.5">
-                            <Label className="text-sm font-medium">Payment Status</Label>
-                            <p className="text-xs text-muted-foreground">
-                                {isPaid ? "Payment will be completed immediately" : "Payment will be saved as pending"}
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className={`text-xs font-medium ${!isPaid ? 'text-chart-2' : 'text-muted-foreground'}`}>Pending</span>
-                            <Switch
-                                checked={isPaid}
-                                onCheckedChange={setIsPaid}
-                                className="data-[state=checked]:bg-primary"
-                            />
-                            <span className={`text-xs font-medium ${isPaid ? 'text-chart-1' : 'text-muted-foreground'}`}>Completed</span>
-                        </div>
                     </div>
 
                     <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
@@ -399,7 +452,7 @@ export default function CreatePaymentPage() {
                         </Button>
                         <Button size="lg" className="w-full sm:w-auto shadow-sm bg-primary hover:bg-primary/90" onClick={handleSubmit} disabled={loading}>
                             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                            {isPaid ? 'Complete Payment' : 'Save as Pending'}
+                            {isPaid ? 'Complete Payment' : 'Save as Pending (Credit)'}
                         </Button>
                     </div>
                 </div>

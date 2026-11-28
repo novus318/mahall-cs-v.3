@@ -29,6 +29,7 @@ export default function TransactionsPage() {
     const [accountId, setAccountId] = useState('ALL');
     const [type, setType] = useState('ALL');
     const [date, setDate] = useState<Date | undefined>();
+    const [dateOpen, setDateOpen] = useState(false);
 
     // Pagination State
     const [page, setPage] = useState(1);
@@ -182,7 +183,7 @@ export default function TransactionsPage() {
 
                         <div className="flex flex-col gap-1.5">
                             <span className="text-xs font-medium text-muted-foreground">Start Date</span>
-                            <Popover>
+                            <Popover open={dateOpen} onOpenChange={setDateOpen}>
                                 <PopoverTrigger asChild>
                                     <Button
                                         variant={"outline"}
@@ -199,7 +200,10 @@ export default function TransactionsPage() {
                                     <Calendar
                                         mode="single"
                                         selected={date}
-                                        onSelect={setDate}
+                                        onSelect={(d) => {
+                                            setDate(d);
+                                            setDateOpen(false);
+                                        }}
                                         initialFocus
                                     />
                                 </PopoverContent>

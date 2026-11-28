@@ -16,6 +16,12 @@ import { cn } from "@/lib/utils"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 
+// Member dues are the tuition fee collected from students
+const COLLECTION_LABEL: Record<'Member' | 'House', string> = {
+    Member: 'Tuition Fee',
+    House: 'House'
+}
+
 export default function CollectionsPage() {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 pt-8 md:p-8 bg-muted/40 min-h-[calc(100vh-4rem)]">
@@ -37,18 +43,18 @@ export default function CollectionsPage() {
             <Tabs defaultValue="member" className="space-y-4">
                 <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0">
                     <TabsList>
-                        <TabsTrigger value="member" className="gap-1 sm:gap-2 text-xs sm:text-sm"><User className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Member</TabsTrigger>
-                        <TabsTrigger value="house" className="gap-1 sm:gap-2 text-xs sm:text-sm"><Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> House</TabsTrigger>
+                        <TabsTrigger value="member" className="gap-1 sm:gap-2 text-xs sm:text-sm"><User className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {COLLECTION_LABEL.Member}</TabsTrigger>
+                        <TabsTrigger value="house" className="gap-1 sm:gap-2 text-xs sm:text-sm"><Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {COLLECTION_LABEL.House}</TabsTrigger>
                         <TabsTrigger value="arrears" className="gap-1 sm:gap-2 text-xs sm:text-sm text-destructive"><Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Arrears</TabsTrigger>
                     </TabsList>
                 </div>
 
                 <TabsContent value="member" className="space-y-4">
-                    <CollectionTable type="Member" />
+                    <CollectionTable type="Member" collectionName={COLLECTION_LABEL.Member} />
                 </TabsContent>
 
                 <TabsContent value="house" className="space-y-4">
-                    <CollectionTable type="House" />
+                    <CollectionTable type="House" collectionName={COLLECTION_LABEL.House} />
                 </TabsContent>
 
                 <TabsContent value="arrears" className="space-y-4">
@@ -64,7 +70,7 @@ function todayLocal() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function CollectionTable({ type }: { type: 'House' | 'Member' }) {
+function CollectionTable({ type, collectionName }: { type: 'House' | 'Member', collectionName: string }) {
     const [dues, setDues] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState("")
@@ -276,7 +282,7 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
                         <div className="relative w-full">
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
-                                placeholder={`Search ${type}...`}
+                                placeholder={`Search ${collectionName}...`}
                                 className="h-9 w-full bg-background pl-9"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -330,7 +336,7 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
                             <TableHeader className="bg-muted/40">
                                 <TableRow className="hover:bg-transparent">
                                     <TableHead className="w-[90px] sm:w-[100px] font-semibold text-xs uppercase tracking-wider">Period</TableHead>
-                                    <TableHead className="font-semibold text-xs uppercase tracking-wider">Payer ({type})</TableHead>
+                                    <TableHead className="font-semibold text-xs uppercase tracking-wider">Payer ({type === 'Member' ? 'Member' : 'House'})</TableHead>
                                     <TableHead className="font-semibold text-xs uppercase tracking-wider">Status</TableHead>
                                     <TableHead className="hidden text-right font-semibold text-xs uppercase tracking-wider sm:table-cell">Paid On</TableHead>
                                     <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Amount</TableHead>
@@ -569,10 +575,14 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Coins className="h-5 w-5 text-chart-1" /> Confirm Payment
+                            <Coins className="h-5 w-5 text-chart-1" /> {type === 'Member' ? `Collect ${collectionName}` : 'Confirm Payment'}
                         </DialogTitle>
                         <DialogDescription>
-                            Receive payment for <strong>{payingDue?.entityId?.name}</strong>
+                            {type === 'Member' ? (
+                                <>Receive <strong>{collectionName}</strong> from <strong>{payingDue?.entityId?.name}</strong></>
+                            ) : (
+                                <>Receive payment for <strong>{payingDue?.entityId?.name}</strong></>
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     {payingDue && (
@@ -583,7 +593,7 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
                                     <span className="font-semibold">{payingDue.period}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Amount Due:</span>
+                                    <span className="text-muted-foreground">{type === 'Member' ? `${collectionName} Due:` : 'Amount Due:'}</span>
                                     <span className="font-mono font-bold text-chart-1">₹{payingDue.amount - payingDue.paidAmount}</span>
                                 </div>
                             </div>
@@ -648,7 +658,7 @@ function CollectionTable({ type }: { type: 'House' | 'Member' }) {
                             </Button>
                             <Button className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground" onClick={handleConfirmPay} disabled={paying || !selectedAccount}>
                                 {paying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Confirm Pay
+                                {type === 'Member' ? `Confirm ${collectionName}` : 'Confirm Pay'}
                             </Button>
                         </div>
                     </DialogFooter>
@@ -837,7 +847,7 @@ function ArrearsTable() {
                                         </TableCell>
                                         <TableCell className="hidden sm:table-cell">
                                             <Badge variant="outline" className="text-[10px]">
-                                                {item.entityType}
+                                                {item.entityType === 'Member' ? COLLECTION_LABEL.Member : COLLECTION_LABEL.House}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-center">

@@ -28,6 +28,7 @@ export default function EditReceiptPage() {
 
     // Form State
     const [date, setDate] = useState<Date>(new Date());
+    const [dateOpen, setDateOpen] = useState(false);
     const [accountId, setAccountId] = useState('');
     const [categoryId, setCategoryId] = useState('');
     const [payer, setPayer] = useState('');
@@ -174,7 +175,7 @@ export default function EditReceiptPage() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
                         <div className="space-y-1">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Receipt Date</Label>
-                            <Popover>
+                            <Popover open={dateOpen} onOpenChange={setDateOpen}>
                                 <PopoverTrigger asChild>
                                     <Button
                                         variant={"ghost"}
@@ -191,7 +192,10 @@ export default function EditReceiptPage() {
                                     <Calendar
                                         mode="single"
                                         selected={date}
-                                        onSelect={(d) => d && setDate(d)}
+                                        onSelect={(d) => {
+                                            if (d) setDate(d);
+                                            setDateOpen(false);
+                                        }}
                                         initialFocus
                                     />
                                 </PopoverContent>
