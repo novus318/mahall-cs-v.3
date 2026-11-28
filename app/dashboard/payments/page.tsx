@@ -25,6 +25,7 @@ export default function PaymentsPage() {
     const [categories, setCategories] = useState<any[]>([]);
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('ALL');
+    const [statusFilter, setStatusFilter] = useState('ACTIVE');
     const [fromDate, setFromDate] = useState('');
     const [toDate, setToDate] = useState('');
     const [page, setPage] = useState(1);
@@ -46,15 +47,18 @@ export default function PaymentsPage() {
             fetchPayments();
         }, 500);
         return () => clearTimeout(timer);
-    }, [search, page, categoryFilter, fromDate, toDate]);
+    }, [search, page, categoryFilter, statusFilter, fromDate, toDate]);
 
     const fetchPayments = async () => {
         setLoading(true);
         try {
-            // Filter out DELETED payments by default
+            // ACTIVE = both pending and completed (deleted vouchers stay hidden)
+            const statusParam = statusFilter === 'ACTIVE'
+                ? '&status=PENDING&status=COMPLETED'
+                : `&status=${statusFilter}`;
             const categoryParam = categoryFilter !== 'ALL' ? `&category=${categoryFilter}` : '';
             const dateParam = (fromDate ? `&from=${fromDate}` : '') + (toDate ? `&to=${toDate}` : '');
-            const { data } = await api.get(`/payments?page=${page}&limit=20&search=${search}&status=PENDING&status=COMPLETED${categoryParam}${dateParam}`);
+            const { data } = await api.get(`/payments?page=${page}&limit=20&search=${search}${statusParam}${categoryParam}${dateParam}`);
             setPayments(data.data);
             setTotalPages(data.totalPages);
         } catch (error) {
@@ -69,7 +73,7 @@ export default function PaymentsPage() {
             const { data } = await api.post('/payments/export', {
                 search,
                 category: categoryFilter !== 'ALL' ? categoryFilter : undefined,
-                status: ['PENDING', 'COMPLETED'],
+                status: statusFilter === 'ACTIVE' ? ['PENDING', 'COMPLETED'] : [statusFilter],
                 from: fromDate || undefined,
                 to: toDate || undefined,
             }, { responseType: 'blob' });
@@ -188,6 +192,17 @@ export default function PaymentsPage() {
                                     {categories.map((c) => (
                                         <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
                                     ))}
+                                </SelectContent>
+                            </Select>
+                            <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
+                                <SelectTrigger className="h-9 w-full sm:w-[160px] bg-background">
+                                    <SelectValue placeholder="Status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ACTIVE">All Active</SelectItem>
+                                    <SelectItem value="COMPLETED">Completed</SelectItem>
+                                    <SelectItem value="PENDING">Pending</SelectItem>
+                                    <SelectItem value="DELETED">Deleted</SelectItem>
                                 </SelectContent>
                             </Select>
                             <div className="flex items-center gap-2">

@@ -172,8 +172,9 @@ export default function EditReceiptPage() {
 
             <Card className="border-border shadow-sm bg-card">
                 <div className="bg-muted/30 p-4 sm:p-6 border-b border-border">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
-                        <div className="space-y-1">
+                    <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-4">
+                        {/* Receipt Date */}
+                        <div className="space-y-1 md:col-span-2">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Receipt Date</Label>
                             <Popover open={dateOpen} onOpenChange={setDateOpen}>
                                 <PopoverTrigger asChild>
@@ -202,6 +203,7 @@ export default function EditReceiptPage() {
                             </Popover>
                         </div>
 
+                        {/* Deposit To */}
                         <div className="space-y-1 md:col-span-2">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Deposit To</Label>
                             <Select value={accountId} onValueChange={setAccountId}>
@@ -221,9 +223,10 @@ export default function EditReceiptPage() {
                             </Select>
                         </div>
 
-                        <div className="space-y-1">
+                        {/* Category */}
+                        <div className="space-y-1 md:col-span-2">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</Label>
-                            <div className="flex gap-2">
+                            <div className="flex items-end gap-2">
                                 <Select value={categoryId} onValueChange={setCategoryId}>
                                     <SelectTrigger className="w-full rounded-none border-0 border-b-2 border-input bg-transparent px-0 py-3 h-auto shadow-none">
                                         <SelectValue placeholder="Category" />
@@ -237,7 +240,7 @@ export default function EditReceiptPage() {
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-10 w-9 shrink-0 self-start text-muted-foreground hover:text-primary"
+                                    className="mb-0.5 h-9 w-9 shrink-0 text-muted-foreground hover:text-primary"
                                     onClick={() => setIsCatDialogOpen(true)}
                                     type="button"
                                 >
@@ -245,28 +248,27 @@ export default function EditReceiptPage() {
                                 </Button>
                             </div>
                         </div>
-                    </div>
 
-                    <div className="mt-5 pt-4 border-t border-border">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                            <div className="space-y-1">
-                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Received From</Label>
-                                <Input
-                                    placeholder="Enter Name..."
-                                    className={underlineInput}
-                                    value={payer}
-                                    onChange={(e) => setPayer(e.target.value)}
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact Number</Label>
-                                <Input
-                                    placeholder="Enter Mobile Number..."
-                                    className={underlineInput}
-                                    value={payerContact}
-                                    onChange={(e) => setPayerContact(e.target.value)}
-                                />
-                            </div>
+                        {/* Received From */}
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Received From</Label>
+                            <Input
+                                placeholder="Enter Name..."
+                                className={underlineInput}
+                                value={payer}
+                                onChange={(e) => setPayer(e.target.value)}
+                            />
+                        </div>
+
+                        {/* Contact Number */}
+                        <div className="space-y-1 md:col-span-2">
+                            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact Number</Label>
+                            <Input
+                                placeholder="Enter Mobile Number..."
+                                className={underlineInput}
+                                value={payerContact}
+                                onChange={(e) => setPayerContact(e.target.value)}
+                            />
                         </div>
                     </div>
                 </div>
