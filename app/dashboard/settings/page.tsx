@@ -3,13 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { UserRound, Users, Bell, CreditCard, CalendarClock, Home, Loader2 } from 'lucide-react';
+import { UserRound, Users, Bell, CreditCard, CalendarClock, Home, Loader2, MapPin } from 'lucide-react';
 import ProfileTab from '@/components/settings/ProfileTab';
 import UserManagementTab from '@/components/settings/UserManagementTab';
 import NotificationSettingsTab from '@/components/settings/NotificationSettingsTab';
 import PaymentSettingsTab from '@/components/settings/PaymentSettingsTab';
 import CollectionSettingsTab from '@/components/settings/CollectionSettingsTab';
 import RentSettingsTab from '@/components/settings/RentSettingsTab';
+import MemberPlacesTab from '@/components/settings/MemberPlacesTab';
 import OTPVerificationDialog from '@/components/settings/OTPVerificationDialog';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -23,6 +24,7 @@ const NAV_ITEMS: { value: string; label: string; description: string; icon: any 
     { value: 'payments', label: 'Payment Configuration', description: 'Manage receipt numbering and payment settings.', icon: CreditCard },
     { value: 'collections', label: 'Collection Automation', description: 'Configure automated monthly due generation.', icon: CalendarClock },
     { value: 'rent', label: 'Rent Automation', description: 'Configure automated monthly rent invoice generation.', icon: Home },
+    { value: 'member-places', label: 'Member Places', description: 'Manage the places members currently live in.', icon: MapPin },
 ];
 
 export default function SettingsPage() {
@@ -148,6 +150,10 @@ export default function SettingsPage() {
 
                             <TabsContent value="rent" className="mt-0 space-y-4 animate-in fade-in-50 duration-300">
                                 <RentSettingsTab />
+                            </TabsContent>
+
+                            <TabsContent value="member-places" className="mt-0 space-y-4 animate-in fade-in-50 duration-300">
+                                <MemberPlacesTab />
                             </TabsContent>
                         </>
                     )}

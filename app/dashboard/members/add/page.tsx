@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
-import { getFamilies, getHouses, createMember } from "@/lib/api"
+import { getFamilies, getHouses, createMember, getMemberPlaces } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -27,6 +27,13 @@ export default function AddMemberPage() {
     const [selectedFamily, setSelectedFamily] = useState<string>("")
     const [selectedHouse, setSelectedHouse] = useState<string>("")
 
+    // Current Place options (managed under Settings → Member Places)
+    const [places, setPlaces] = useState<string[]>([])
+    const PLACE_NONE = "NOT_SPECIFIED"
+    const PLACE_OTHER = "OTHER"
+    const [placeSelect, setPlaceSelect] = useState<string>(PLACE_NONE)
+    const [placeOther, setPlaceOther] = useState<string>("")
+
     const [formData, setFormData] = useState({
         name: "",
         gender: "Male",
@@ -37,6 +44,7 @@ export default function AddMemberPage() {
         education: "",
         occupation: "",
         maritalStatus: "Single",
+        place: "",
     })
 
     // Fetch Logic
@@ -52,6 +60,32 @@ export default function AddMemberPage() {
         }
         fetchData()
     }, [])
+
+    // Load member places
+    useEffect(() => {
+        const loadPlaces = async () => {
+            try {
+                const res: any = await getMemberPlaces()
+                setPlaces(Array.isArray(res?.data) ? res.data : [])
+            } catch (error) {
+                console.error(error)
+            }
+        }
+        loadPlaces()
+    }, [])
+
+    const handlePlaceSelect = (value: string) => {
+        setPlaceSelect(value)
+        if (value === PLACE_NONE) {
+            setPlaceOther("")
+            setFormData(prev => ({ ...prev, place: "" }))
+        } else if (value === PLACE_OTHER) {
+            setFormData(prev => ({ ...prev, place: placeOther.trim() }))
+        } else {
+            setPlaceOther("")
+            setFormData(prev => ({ ...prev, place: value }))
+        }
+    }
 
     // Filter Houses when Family changes
     useEffect(() => {
@@ -203,6 +237,30 @@ export default function AddMemberPage() {
                                 <div className="space-y-2">
                                     <Label>Occupation</Label>
                                     <Input name="occupation" value={formData.occupation} onChange={handleInputChange} placeholder="Job Title / Student" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Current Place</Label>
+                                    <Select value={placeSelect} onValueChange={handlePlaceSelect}>
+                                        <SelectTrigger><SelectValue placeholder="Select place..." /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value={PLACE_NONE}>Not specified</SelectItem>
+                                            {places.map((p) => (
+                                                <SelectItem key={p} value={p}>{p}</SelectItem>
+                                            ))}
+                                            <SelectItem value={PLACE_OTHER}>Other (type below)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    {placeSelect === PLACE_OTHER && (
+                                        <Input
+                                            placeholder="Specify place..."
+                                            value={placeOther}
+                                            onChange={(e) => {
+                                                setPlaceOther(e.target.value)
+                                                setFormData(prev => ({ ...prev, place: e.target.value.trim() }))
+                                            }}
+                                            className="mt-2"
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </div>

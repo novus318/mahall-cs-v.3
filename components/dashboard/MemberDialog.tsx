@@ -11,9 +11,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { ArrowLeft, ArrowRight, User, Users, Heart, Baby, Briefcase, Loader2, Check, XCircle } from "lucide-react"
 import { toast } from "sonner"
-import { createMember, updateMember, getAllMembers, getAllHouses } from "@/lib/api"
+import { createMember, updateMember, getAllMembers, getAllHouses, getMemberPlaces } from "@/lib/api"
 import { useParams } from "next/navigation"
 import { Checkbox } from "@/components/ui/checkbox"
+
+// Sentinel values for the "Current Place" dropdown
+const PLACE_NONE = "NOT_SPECIFIED"
+const PLACE_OTHER = "OTHER"
 
 interface MemberDialogProps {
     open: boolean
@@ -68,6 +72,58 @@ export function MemberDialog({ open, onOpenChange, defaultFamilyId, defaultHouse
     const [houseSearchCode, setHouseSearchCode] = useState("")
     const [houseValidationStatus, setHouseValidationStatus] = useState<'idle' | 'validating' | 'valid' | 'invalid'>('idle')
     const [validatedHouseName, setValidatedHouseName] = useState("")
+
+    // Current Place (managed under Settings → Member Places)
+    const [places, setPlaces] = useState<string[]>([])
+    const [placeSelect, setPlaceSelect] = useState<string>(PLACE_NONE)
+    const [placeOther, setPlaceOther] = useState<string>("")
+
+    // Load the configured places and align the dropdown with the member's saved place
+    const loadPlaces = async (currentPlace?: string) => {
+        let available: string[] = []
+        try {
+            const res: any = await getMemberPlaces()
+            available = Array.isArray(res?.data) ? res.data : []
+        } catch (error) {
+            console.error(error)
+        }
+        setPlaces(available)
+
+        const value = (currentPlace || "").trim()
+        if (!value) {
+            setPlaceSelect(PLACE_NONE)
+            setPlaceOther("")
+            return
+        }
+        const match = available.find(p => p.toLowerCase() === value.toLowerCase())
+        if (match) {
+            setPlaceSelect(match)
+            setPlaceOther("")
+            setFormData(prev => ({ ...prev, place: match }))
+        } else {
+            // Keep legacy / removed places visible as a custom entry
+            setPlaceSelect(PLACE_OTHER)
+            setPlaceOther(value)
+        }
+    }
+
+    const handlePlaceSelect = (value: string) => {
+        setPlaceSelect(value)
+        if (value === PLACE_NONE) {
+            setPlaceOther("")
+            setFormData(prev => ({ ...prev, place: "" }))
+        } else if (value === PLACE_OTHER) {
+            setFormData(prev => ({ ...prev, place: placeOther.trim() }))
+        } else {
+            setPlaceOther("")
+            setFormData(prev => ({ ...prev, place: value }))
+        }
+    }
+
+    const handlePlaceOther = (value: string) => {
+        setPlaceOther(value)
+        setFormData(prev => ({ ...prev, place: value.trim() }))
+    }
 
     const validateHouseCode = async (code: string) => {
         if (!code) {
@@ -138,6 +194,8 @@ export function MemberDialog({ open, onOpenChange, defaultFamilyId, defaultHouse
         if (open) {
             setStep(1)
             setRelationshipData({ relatedMemberId: "none", relationshipType: "" })
+            setPlaceSelect(PLACE_NONE)
+            setPlaceOther("")
 
             if (memberToEdit) {
                 // Pre-fill for editing
@@ -197,6 +255,9 @@ export function MemberDialog({ open, onOpenChange, defaultFamilyId, defaultHouse
                 const list = Array.isArray(res) ? res : (res.houses || [])
                 setHouses(list)
             }).catch(console.error)
+
+            // Fetch the configured member places and sync the dropdown
+            loadPlaces(memberToEdit?.place || "")
 
             // If House ID is set, load members
             const targetHouseId = memberToEdit?.house?._id || defaultHouseId
@@ -417,7 +478,24 @@ export function MemberDialog({ open, onOpenChange, defaultFamilyId, defaultHouse
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Current Place</Label>
-                                    <Input value={formData.place} onChange={e => setFormData({ ...formData, place: e.target.value })} placeholder="City / Location" />
+                                    <Select value={placeSelect} onValueChange={handlePlaceSelect}>
+                                        <SelectTrigger className="w-full"><SelectValue placeholder="Select place..." /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value={PLACE_NONE}>Not specified</SelectItem>
+                                            {places.map((p) => (
+                                                <SelectItem key={p} value={p}>{p}</SelectItem>
+                                            ))}
+                                            <SelectItem value={PLACE_OTHER}>Other (type below)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    {placeSelect === PLACE_OTHER && (
+                                        <Input
+                                            placeholder="Specify place..."
+                                            value={placeOther}
+                                            onChange={e => handlePlaceOther(e.target.value)}
+                                            className="mt-2"
+                                        />
+                                    )}
                                 </div>
                             </div>
 

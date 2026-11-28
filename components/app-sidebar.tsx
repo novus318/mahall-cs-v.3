@@ -14,7 +14,7 @@ import {
   Settings2,
   Megaphone,
   LayoutTemplate,
-  Bell
+  Bell,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -85,13 +85,13 @@ const data = {
               title: "Accounts",
               url: "/dashboard/accounts",
             },
+               {
+              title: "Receipts (Income)",
+              url: "/dashboard/receipts",
+            },
             {
               title: "Payments (Expenses)",
               url: "/dashboard/payments",
-            },
-            {
-              title: "Receipts (Income)",
-              url: "/dashboard/receipts",
             },
             {
               title: "Tuition Fee (Dues)",
@@ -101,13 +101,13 @@ const data = {
               title: "Rent Collections",
               url: "/dashboard/rent/collections",
             },
+               {
+              title: "Loans",
+              url: "/dashboard/payables",
+            },
             {
               title: "Transactions",
               url: "/dashboard/transactions",
-            },
-            {
-              title: "Loans",
-              url: "/dashboard/payables",
             },
             {
               title: "Income & Expense Report",
@@ -140,15 +140,6 @@ const data = {
               title: "Members",
               url: "/dashboard/members",
             },
-            {
-              title: "Nikah Register",
-              url: "/dashboard/nikah-registers",
-            },
-            {
-              title: "Death Register",
-              url: "/dashboard/death-registers",
-              icon: Heart
-            },
           ],
         },
         {
@@ -157,14 +148,14 @@ const data = {
           icon: Building2,
           items: [
             {
-              title: "Inventory (Assets)",
-              url: "/dashboard/inventory",
-              icon: Package
-            },
-            {
               title: "Buildings & Rooms",
               url: "/dashboard/buildings",
               icon: Building2
+            },
+              {
+              title: "Inventory (Assets)",
+              url: "/dashboard/inventory",
+              icon: Package
             },
             {
               title: "Rental Contracts",
@@ -184,6 +175,57 @@ const data = {
               icon: User,
             }
           ]
+        },
+      ],
+    },
+     {
+      label: "Messaging",
+      items: [
+        {
+          title: "WhatsApp",
+          url: "/dashboard/whatsapp",
+          icon: MessageCircle,
+          items: [
+            {
+              title: "Inbox",
+              url: "/dashboard/whatsapp",
+            },
+            {
+              title: "Bulk Messaging",
+              url: "/dashboard/whatsapp/broadcast",
+              icon: Megaphone,
+            },
+            {
+              title: "Templates",
+              url: "/dashboard/whatsapp/templates",
+              icon: LayoutTemplate,
+            },
+            {
+              title: "Dues Reminders",
+              url: "/dashboard/whatsapp/reminders",
+              icon: Bell,
+            },
+          ],
+        },
+      ],
+    },
+     {
+      label: "Documents",
+      items: [
+        {
+          title: "Certificates",
+          icon: FileText,
+            items: [
+        {
+              title: "Nikah Register",
+              url: "/dashboard/nikah-registers",
+            },
+            {
+              title: "Death Register",
+              url: "/dashboard/death-registers",
+              icon: Heart
+            },
+      ],
         },
       ],
     },

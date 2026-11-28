@@ -32,7 +32,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 // Ensure updateSubscription is imported
-import { getMembers, deleteMember, importMembers, updateSubscription } from "@/lib/api"
+import { getMembers, deleteMember, importMembers, updateSubscription, getMemberPlaces } from "@/lib/api"
 import { Badge } from "@/components/ui/badge"
 
 interface Member {
@@ -44,6 +44,7 @@ interface Member {
     house?: { name: string; customId: string };
     family?: { name: string; customId: string };
     mobile: string;
+    place?: string;
     status?: string;
 }
 
@@ -89,6 +90,21 @@ export default function MembersPage() {
     const [maritalStatusFilter, setMaritalStatusFilter] = useState("ALL")
     const [ageMinFilter, setAgeMinFilter] = useState<string>("")
     const [ageMaxFilter, setAgeMaxFilter] = useState<string>("")
+    const [placeFilter, setPlaceFilter] = useState("ALL")
+    const [places, setPlaces] = useState<string[]>([])
+
+    // Load the configured member places (Settings → Member Places)
+    useEffect(() => {
+        const loadPlaces = async () => {
+            try {
+                const res: any = await getMemberPlaces()
+                setPlaces(Array.isArray(res?.data) ? res.data : [])
+            } catch (error) {
+                console.error(error)
+            }
+        }
+        loadPlaces()
+    }, [])
 
     // Clear all filters
     const clearFilters = () => {
@@ -99,6 +115,7 @@ export default function MembersPage() {
         setMaritalStatusFilter("ALL")
         setAgeMinFilter("")
         setAgeMaxFilter("")
+        setPlaceFilter("ALL")
         setSearch("")
     }
 
@@ -109,7 +126,8 @@ export default function MembersPage() {
         genderFilter !== "ALL" ||
         maritalStatusFilter !== "ALL" ||
         ageMinFilter !== "" ||
-        ageMaxFilter !== ""
+        ageMaxFilter !== "" ||
+        placeFilter !== "ALL"
 
     const fetchMembers = async () => {
         setLoading(true)
@@ -125,7 +143,8 @@ export default function MembersPage() {
                 gender: genderFilter,
                 maritalStatus: maritalStatusFilter,
                 ageMin: ageMinFilter,
-                ageMax: ageMaxFilter
+                ageMax: ageMaxFilter,
+                place: placeFilter
             })
             if (Array.isArray(data)) {
                 // Handle legacy response if backend ignores params or returns plain array
@@ -151,7 +170,7 @@ export default function MembersPage() {
             fetchMembers()
         }, 300)
         return () => clearTimeout(delayDebounceFn)
-    }, [page, search, limit, frequencyFilter, educationFilter, bloodGroupFilter, genderFilter, maritalStatusFilter, ageMinFilter, ageMaxFilter])
+    }, [page, search, limit, frequencyFilter, educationFilter, bloodGroupFilter, genderFilter, maritalStatusFilter, ageMinFilter, ageMaxFilter, placeFilter])
 
     const confirmDelete = (id: string) => {
         setDeletingMemberId(id)
@@ -473,7 +492,7 @@ export default function MembersPage() {
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
-                                    placeholder="Search by name, house..."
+                                    placeholder="Search by name, house, place..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     className="h-9 bg-background pl-9 text-sm"
@@ -568,6 +587,19 @@ export default function MembersPage() {
                                 </SelectContent>
                             </Select>
 
+                            {/* Current Place Filter */}
+                            <Select value={placeFilter} onValueChange={setPlaceFilter}>
+                                <SelectTrigger className="h-8 w-[140px] text-xs bg-background">
+                                    <SelectValue placeholder="Place" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All Places</SelectItem>
+                                    {places.map((p) => (
+                                        <SelectItem key={p} value={p}>{p}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+
                             {/* Clear Filters Button */}
                             {hasActiveFilters && (
                                 <Button
@@ -591,6 +623,7 @@ export default function MembersPage() {
                                 <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">House</TableHead>
                                 <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">Family</TableHead>
                                 <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">Mobile</TableHead>
+                                <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">Place</TableHead>
                                 <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">Subscription</TableHead>
                                 <TableHead className="text-right h-9 text-xs font-semibold w-[140px] uppercase tracking-wider">Actions</TableHead>
                             </TableRow>
@@ -598,13 +631,13 @@ export default function MembersPage() {
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="h-24 text-center">
+                                    <TableCell colSpan={7} className="h-24 text-center">
                                         <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
                                     </TableCell>
                                 </TableRow>
                             ) : members.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
+                                    <TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">
                                         No members found.
                                     </TableCell>
                                 </TableRow>
@@ -647,6 +680,9 @@ export default function MembersPage() {
                                             </TableCell>
                                             <TableCell className="py-2 text-sm text-muted-foreground font-mono">
                                                 {member.mobile || "-"}
+                                            </TableCell>
+                                            <TableCell className="py-2 text-sm text-muted-foreground">
+                                                {member.place || <span className="text-xs italic">-</span>}
                                             </TableCell>
                                             <TableCell className="py-2 text-sm">
                                                 {(member as any).subscription?.frequency && (member as any).subscription?.frequency !== 'None' ? (

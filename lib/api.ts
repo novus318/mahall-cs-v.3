@@ -147,6 +147,11 @@ export const importMembers = async (file: File) => {
     })).data;
 };
 
+// --- Member Places (managed in Settings → Member Places) ---
+export const getMemberPlaces = async () => (await api.get('/settings/member-places')).data;
+export const updateMemberPlaces = async (places: string[]) =>
+    (await api.put('/settings/member-places', { places })).data;
+
 // --- Collections ---
 export const updateSubscription = async (type: 'house' | 'member', id: string, data: any) =>
     (await api.put(`/collections/${type}/${id}/subscription`, data)).data;
