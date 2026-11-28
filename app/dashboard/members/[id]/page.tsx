@@ -12,6 +12,7 @@ import { HouseCollectionTab } from "@/components/dashboard/HouseCollectionTab"
 import { ArrowLeft, Loader2, LayoutGrid, Coins, User, Calendar, Phone, Heart, Briefcase, GraduationCap, Building, MapPin, Crown, Pencil, Ban } from "lucide-react"
 import { toast } from "sonner"
 import { MemberDialog } from "@/components/dashboard/MemberDialog"
+import { calculateAge as calculateAgeFromDob, formatDateOfBirth } from "@/lib/family-tree"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -62,20 +63,12 @@ export default function MemberDetailPage() {
     }, [id, fetchMember])
 
     const formatDate = (dateString: string) => {
-        if (!dateString) return "N/A"
-        return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+        return formatDateOfBirth(dateString) || "N/A"
     }
 
     const calculateAge = (dob: string) => {
-        if (!dob) return ""
-        const today = new Date()
-        const birthDate = new Date(dob)
-        let age = today.getFullYear() - birthDate.getFullYear()
-        const m = today.getMonth() - birthDate.getMonth()
-        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-            age--
-        }
-        return `${age} years`
+        const age = calculateAgeFromDob(dob)
+        return age === null ? "" : `${age} years`
     }
 
     const Field = ({ icon: Icon, label, value, className }: any) => (

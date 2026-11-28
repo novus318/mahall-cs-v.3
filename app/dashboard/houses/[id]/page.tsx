@@ -1,15 +1,12 @@
 "use client"
 import { useEffect, useState, useCallback } from "react"
-import { getHouse, getAllMembers, deleteMember, createMember, updateMember, updateHouse } from "@/lib/api"
+import { getHouse, getAllMembers, deleteMember, updateHouse } from "@/lib/api"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Loader2, ArrowLeft, Trash2, Home, User, AlignJustify, Network, MapPin, Plus, Pencil, Crown, Coins } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 import Link from "next/link"
-import { ReactFlow, Controls, Background, useNodesState, useEdgesState, BackgroundVariant, Position } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
-import dagre from 'dagre';
 import {
     Tabs,
     TabsContent,
@@ -39,80 +36,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { MemberDialog } from "@/components/dashboard/MemberDialog"
 import { MemberDetailsDialog } from "@/components/dashboard/MemberDetailsDialog"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-
-// Imports (Ensure MemberNode is part of the file imports, adding it here if needed or assuming it's imported)
-import MemberNode from '@/components/dashboard/MemberNode';
+import { FamilyTree } from "@/components/dashboard/FamilyTree"
 import { HouseCollectionTab } from "@/components/dashboard/HouseCollectionTab"
-
-// Node Types Registry
-const nodeTypes = {
-    member: MemberNode,
-};
-
-// Layout Graph Function
-const getLayoutedElements = (nodes: any[], edges: any[], direction = 'TB') => {
-    const dagreGraph = new dagre.graphlib.Graph();
-    dagreGraph.setDefaultEdgeLabel(() => ({}));
-
-    // Increased size for Card Nodes
-    const nodeWidth = 220;
-    const nodeHeight = 120; // Approx height of card
-
-    dagreGraph.setGraph({
-        rankdir: direction,
-        nodesep: 50, // Horizontal separation
-        ranksep: 100, // Vertical separation (Generations)
-    });
-
-    nodes.forEach((node) => {
-        // Special size for small marriage nodes
-        if (node.id.startsWith('marriage')) {
-            dagreGraph.setNode(node.id, { width: 20, height: 20 });
-        } else if (node.id === 'root') {
-            dagreGraph.setNode(node.id, { width: 200, height: 60 });
-        } else {
-            dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
-        }
-    });
-
-    edges.forEach((edge) => {
-        dagreGraph.setEdge(edge.source, edge.target);
-    });
-
-    dagre.layout(dagreGraph);
-
-    const newNodes = nodes.map((node) => {
-        const nodeWithPosition = dagreGraph.node(node.id);
-
-        // Center alignment adjustments based on actual node size
-        let w = nodeWidth;
-        let h = nodeHeight;
-
-        if (node.id.startsWith('marriage')) { w = 20; h = 20; }
-        if (node.id === 'root') { w = 200; h = 60; }
-
-        return {
-            ...node,
-            targetPosition: Position.Top,
-            sourcePosition: Position.Bottom,
-            position: {
-                x: nodeWithPosition.x - w / 2,
-                y: nodeWithPosition.y - h / 2,
-            },
-        };
-    });
-
-    return { nodes: newNodes, edges };
-};
 
 export default function HouseDetailPage() {
     const { id } = useParams()
@@ -122,9 +47,6 @@ export default function HouseDetailPage() {
     const [members, setMembers] = useState<any[]>([])
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false)
 
-    // Visual Tree State
-    const [nodes, setNodes, onNodesChange] = useNodesState<any>([]);
-    const [edges, setEdges, onEdgesChange] = useEdgesState<any>([]);
     const [editingMember, setEditingMember] = useState<any>(null)
     const [deletingMemberId, setDeletingMemberId] = useState<string | null>(null)
 
@@ -162,260 +84,13 @@ export default function HouseDetailPage() {
             const membersList = Array.isArray(membersData) ? membersData : (membersData.members || [])
             setMembers(membersList)
 
-            // --- Build Graph ---
-            const newNodes: any[] = []
-            const newEdges: any[] = []
-
-            // 1. House Node (Always Root)
-            newNodes.push({
-                id: 'root',
-                data: { label: `${houseData.name} (${houseData.customId})` },
-                position: { x: 0, y: 0 },
-                style: {
-                    background: '#065f46',
-                    color: '#fff',
-                    border: '1px solid #065f46',
-                    width: 180,
-                    borderRadius: 8,
-                    padding: '8px',
-                    textAlign: 'center',
-                    fontWeight: 'bold',
-                    fontSize: '13px',
-                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
-                }
-            })
-
-            // 2. Member Nodes (Children of House)
-            membersList.forEach((member: any) => {
-                const headId = houseData.head ? (typeof houseData.head === 'string' ? houseData.head : houseData.head._id) : null;
-                const isHead = headId === member._id;
-                const isResident = member.relationshipToHead === 'Resident';
-
-                // Determine Spouse status relation
-                let isSpouse = false;
-                if (member.spouse) isSpouse = true;
-
-                newNodes.push({
-                    id: member._id,
-                    type: 'member', // Use Custom Node
-                    data: {
-                        label: member.name,
-                        subLabel: isHead ? 'Head' : member.relationshipToHead,
-                        gender: member.gender,
-                        dateOfBirth: member.dateOfBirth,
-                        isHead: isHead,
-                        isResident: isResident,
-                        isSpouse: isSpouse,
-                        status: member.status // Pass status for visual indication
-                    },
-                    position: { x: 0, y: 0 },
-                    // Inline style removed - handled by component
-                    style: { width: 220, height: 120 } // Used by Dagre layout
-                })
-
-                // Edge: House -> Member (Structural Root Link)
-                const parentId = 'root'; // In single house view, they belong to the house (root)
-            })
-
-            // --- Post-Process House Connections ---
-            const rootMembers = membersList.filter((m: any) => {
-                const hasParents = m.parents && m.parents.length > 0 && m.parents.some((p: any) => membersList.find((existing: any) => existing._id === (typeof p === 'string' ? p : p._id)));
-                return !hasParents;
-            });
-
-            const processedRoots = new Set<string>();
-            const sortedRoots = [...rootMembers].sort((a: any, b: any) => a._id.localeCompare(b._id));
-
-            // Prioritize Explicit Head from House Data
-            const explicitHeadId = houseData.head ? (typeof houseData.head === 'string' ? houseData.head : houseData.head._id) : null;
-            let headAssigned = false;
-
-            // Pass 1: Explicit Head
-            if (explicitHeadId) {
-                const member = membersList.find((m: any) => m._id === explicitHeadId);
-                if (member) {
-                    newEdges.push({
-                        id: `e-root-${member._id}`,
-                        source: 'root',
-                        target: member._id,
-                        type: 'smoothstep',
-                        style: { stroke: '#ca8a04', strokeWidth: 2 },
-                        label: 'Head of House',
-                        labelStyle: { fill: '#a16207', fontWeight: 700, fontSize: 10 },
-                        labelBgStyle: { fill: '#fef9c3' }
-                    });
-                    processedRoots.add(member._id);
-                    headAssigned = true;
-                    if (member.spouse) {
-                        const spouseId = typeof member.spouse === 'string' ? member.spouse : member.spouse._id;
-                        processedRoots.add(spouseId);
-                    }
-                }
-            }
-
-            // Pass 2: Remaining Roots
-            sortedRoots.forEach((member: any) => {
-                if (processedRoots.has(member._id)) return;
-
-                const parentId = 'root';
-                let shouldAnchor = true;
-                if (member.spouse) {
-                    const spouseId = typeof member.spouse === 'string' ? member.spouse : member.spouse._id;
-                    if (processedRoots.has(spouseId)) {
-                        shouldAnchor = false;
-                    }
-                }
-
-                if (shouldAnchor) {
-                    processedRoots.add(member._id);
-
-                    let isHead = false;
-                    // Fallback Head if not assigned
-                    if (!headAssigned) {
-                        isHead = true;
-                        headAssigned = true;
-                    }
-
-                    if (isHead) {
-                        newEdges.push({
-                            id: `e-${parentId}-${member._id}`,
-                            source: parentId,
-                            target: member._id,
-                            type: 'smoothstep',
-                            style: { stroke: '#ca8a04', strokeWidth: 2 },
-                            label: 'Head of House',
-                            labelStyle: { fill: '#a16207', fontWeight: 700, fontSize: 10 },
-                            labelBgStyle: { fill: '#fef9c3' }
-                        })
-                    } else {
-                        // Resident
-                        newEdges.push({
-                            id: `e-${parentId}-${member._id}`,
-                            source: parentId,
-                            target: member._id,
-                            type: 'smoothstep',
-                            style: { stroke: '#a1a1aa', strokeDasharray: '5,5' },
-                            label: 'Resident',
-                            labelStyle: { fill: '#a1a1aa', fontSize: 9 },
-                            labelBgStyle: { fill: '#f4f4f5' }
-                        })
-                    }
-                }
-            })
-
-
-            // Track processed marriages to avoid duplicates
-            const processedMarriages = new Set<string>();
-
-            // 1. Process Marriages first to create Marriage Nodes
-            membersList.forEach((member: any) => {
-                if (member.spouse) {
-                    const sid = typeof member.spouse === 'string' ? member.spouse : member.spouse._id
-                    // Ensure we only process each couple once (use sorted IDs key)
-                    const coupleId = [member._id, sid].sort().join('-')
-
-                    if (!processedMarriages.has(coupleId) && membersList.find((m: any) => m._id === sid)) {
-                        processedMarriages.add(coupleId)
-                        const marriageNodeId = `marriage-${coupleId}`
-
-                        // Add Marriage Node (Invisible or small dot)
-                        newNodes.push({
-                            id: marriageNodeId,
-                            data: { label: '' },
-                            position: { x: 0, y: 0 },
-                            style: {
-                                width: 10,
-                                height: 10,
-                                background: '#a855f7',
-                                borderRadius: '50%',
-                                border: 'none'
-                            },
-                        })
-
-                        // Edges from Spouses to Marriage Node
-                        newEdges.push({
-                            id: `e-${member._id}-${marriageNodeId}`,
-                            source: member._id,
-                            target: marriageNodeId,
-                            type: 'smoothstep',
-                            style: { stroke: '#a855f7', strokeWidth: 1.5 },
-                            label: member.gender === 'Male' ? 'Husband' : 'Wife',
-                            labelStyle: { fill: '#a855f7', fontSize: 9 }
-                        })
-                        newEdges.push({
-                            id: `e-${sid}-${marriageNodeId}`,
-                            source: sid,
-                            target: marriageNodeId,
-                            type: 'smoothstep',
-                            style: { stroke: '#a855f7', strokeWidth: 1.5 },
-                            label: membersList.find((m: any) => m._id === sid)?.gender === 'Male' ? 'Husband' : 'Wife',
-                            labelStyle: { fill: '#a855f7', fontSize: 9 }
-                        })
-                    }
-                }
-            })
-
-            // Second Pass: Connect Children to Marriage Nodes or Single Parents
-            membersList.forEach((member: any) => {
-                if (member.parents && member.parents.length > 0) {
-                    // Check if parents are a couple
-                    const p1 = member.parents[0]
-                    const p2 = member.parents[1]
-                    const p1Id = typeof p1 === 'string' ? p1 : p1?._id
-                    const p2Id = typeof p2 === 'string' ? p2 : p2?._id
-
-                    let connectedToMarriage = false
-
-                    if (p1Id && p2Id) {
-                        const coupleId = [p1Id, p2Id].sort().join('-')
-                        const marriageNodeId = `marriage-${coupleId}`
-                        // Check if this marriage node exists
-                        if (newNodes.find(n => n.id === marriageNodeId)) {
-                            // Connect Marriage Node -> Child
-                            newEdges.push({
-                                id: `e-${marriageNodeId}-${member._id}`,
-                                source: marriageNodeId,
-                                target: member._id,
-                                type: 'smoothstep',
-                                style: { stroke: '#2563eb', strokeWidth: 1.5 },
-                                label: member.gender === 'Male' ? 'Son' : 'Daughter',
-                                labelStyle: { fill: '#2563eb', fontSize: 9, fontWeight: 600 }
-                            })
-                            connectedToMarriage = true
-                        }
-                    }
-
-                    // If not connected via marriage node
-                    if (!connectedToMarriage) {
-                        member.parents.forEach((p: any) => {
-                            const pid = typeof p === 'string' ? p : p._id
-                            if (membersList.find((m: any) => m._id === pid)) {
-                                newEdges.push({
-                                    id: `e-parent-${pid}-${member._id}`,
-                                    source: pid,
-                                    target: member._id,
-                                    type: 'smoothstep',
-                                    style: { stroke: '#2563eb', strokeWidth: 1.5 },
-                                    label: member.gender === 'Male' ? 'Son' : 'Daughter',
-                                    labelStyle: { fill: '#2563eb', fontSize: 9 }
-                                })
-                            }
-                        })
-                    }
-                }
-            })
-
-            const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(newNodes, newEdges);
-            setNodes(layoutedNodes)
-            setEdges(layoutedEdges)
-
         } catch (error) {
             console.error(error)
             toast.error("Failed to load house details")
         } finally {
             setLoading(false)
         }
-    }, [id, setNodes, setEdges])
+    }, [id])
 
     useEffect(() => {
         if (id) fetchData()
@@ -512,27 +187,30 @@ export default function HouseDetailPage() {
         </div>
     )
 
-    const onNodeClick = (_: any, node: any) => {
-        if (node.type === 'member') {
-            router.push(`/dashboard/members/${node.id}`)
-        }
-    }
+    const handleMemberClick = useCallback((memberId: string) => {
+        router.push(`/dashboard/members/${memberId}`)
+    }, [router])
 
-    const VisualTree = () => (
-        <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            nodeTypes={nodeTypes}
-            onNodeClick={onNodeClick}
-            fitView
-            attributionPosition="bottom-right"
-        >
-            <Controls className="bg-card border-border shadow-sm" />
-            <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#a1a1aa" />
-        </ReactFlow>
+    // The tree is rebuilt from scratch whenever the house or its members change
+    const visualTree = (
+        <FamilyTree
+            mode="house"
+            house={house}
+            members={members}
+            onMemberClick={handleMemberClick}
+            className="bg-muted/40"
+        />
     )
+
+    // All hooks are declared above this point - the early return below is
+    // safe because the hook order never changes between renders.
+    if (loading) {
+        return (
+            <div className="flex h-[calc(100vh-4rem)] items-center justify-center bg-muted/40">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+        )
+    }
 
     const InfoSection = () => (
         <div className="p-3 border-b bg-card flex flex-col gap-3 shrink-0">
@@ -611,7 +289,7 @@ export default function HouseDetailPage() {
                 {/* Right Pane: Main Content */}
                 <div className="col-span-3 h-full relative bg-muted/40 overflow-hidden">
                     {viewMode === 'tree' ? (
-                        <VisualTree />
+                        visualTree
                     ) : (
                         <HouseCollectionTab
                             type="house"
@@ -647,7 +325,7 @@ export default function HouseDetailPage() {
                     </TabsContent>
 
                     <TabsContent value="tree" className="flex-1 overflow-hidden m-0 p-0 h-full data-[state=inactive]:hidden relative bg-muted/40">
-                        <VisualTree />
+                        {visualTree}
                     </TabsContent>
 
                     <TabsContent value="collections" className="flex-1 overflow-hidden m-0 p-0 h-full data-[state=inactive]:hidden">

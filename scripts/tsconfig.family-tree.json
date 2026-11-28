@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "CommonJS",
+        "moduleResolution": "Node",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "declaration": false,
+        "sourceMap": false,
+        "rootDir": "..",
+        "outDir": "../.family-tree-build",
+        "types": ["node"]
+    },
+    "include": ["../lib/family-tree/**/*.ts"]
+}

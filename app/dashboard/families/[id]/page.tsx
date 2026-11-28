@@ -1,9 +1,6 @@
 "use client"
 // Imports
-import { useEffect, useState, useCallback, useMemo } from "react"
-import { ReactFlow, Controls, Background, useNodesState, useEdgesState, BackgroundVariant, MarkerType, Position } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
-import dagre from 'dagre';
+import { useEffect, useState, useCallback } from "react"
 import { getFamily, getAllHouses, getAllMembers, createHouse, createMember, updateHouse } from "@/lib/api"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -22,6 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import { MemberDialog } from "@/components/dashboard/MemberDialog"
 import { MemberDetailsDialog } from "@/components/dashboard/MemberDetailsDialog"
+import { FamilyTree } from "@/components/dashboard/FamilyTree"
 import {
     Select,
     SelectContent,
@@ -47,70 +45,6 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion"
 
-// Imports (Ensure MemberNode is part of the file imports, adding it here if needed or assuming it's imported)
-import MemberNode from '@/components/dashboard/MemberNode';
-
-// Node Types Registry
-const nodeTypes = {
-    member: MemberNode,
-};
-
-// Layout Graph Function
-const getLayoutedElements = (nodes: any[], edges: any[], direction = 'TB') => {
-    const dagreGraph = new dagre.graphlib.Graph();
-    dagreGraph.setDefaultEdgeLabel(() => ({}));
-
-    // Increased size for Card Nodes
-    const nodeWidth = 220;
-    const nodeHeight = 120; // Approx height of card
-
-    dagreGraph.setGraph({
-        rankdir: direction,
-        nodesep: 50, // Horizontal separation
-        ranksep: 100, // Vertical separation (Generations)
-    });
-
-    nodes.forEach((node) => {
-        // Special size for small marriage nodes
-        if (node.id.startsWith('marriage')) {
-            dagreGraph.setNode(node.id, { width: 20, height: 20 });
-        } else if (node.id === 'root') {
-            dagreGraph.setNode(node.id, { width: 200, height: 60 });
-        } else {
-            dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
-        }
-    });
-
-    edges.forEach((edge) => {
-        dagreGraph.setEdge(edge.source, edge.target);
-    });
-
-    dagre.layout(dagreGraph);
-
-    const newNodes = nodes.map((node) => {
-        const nodeWithPosition = dagreGraph.node(node.id);
-
-        // Center alignment adjustments based on actual node size
-        let w = nodeWidth;
-        let h = nodeHeight;
-
-        if (node.id.startsWith('marriage')) { w = 20; h = 20; }
-        if (node.id === 'root') { w = 200; h = 60; }
-
-        return {
-            ...node,
-            targetPosition: Position.Top,
-            sourcePosition: Position.Bottom,
-            position: {
-                x: nodeWithPosition.x - w / 2,
-                y: nodeWithPosition.y - h / 2,
-            },
-        };
-    });
-
-    return { nodes: newNodes, edges };
-};
-
 export default function FamilyDetailDashboard() {
     const { id } = useParams()
     const router = useRouter()
@@ -120,10 +54,6 @@ export default function FamilyDetailDashboard() {
     const [family, setFamily] = useState<any>(null)
     const [houses, setHouses] = useState<any[]>([])
     const [members, setMembers] = useState<any[]>([])
-
-    // Visual Tree State
-    const [nodes, setNodes, onNodesChange] = useNodesState<any>([]);
-    const [edges, setEdges, onEdgesChange] = useEdgesState<any>([]);
 
     // Dialog States
     const [isAddHouseOpen, setIsAddHouseOpen] = useState(false)
@@ -160,305 +90,13 @@ export default function FamilyDetailDashboard() {
             setHouses(housesList)
             setMembers(membersList)
 
-            // --- Build Graph ---
-            const newNodes: any[] = []
-            const newEdges: any[] = []
-
-            // Root Node
-            newNodes.push({
-                id: 'root',
-                data: { label: `${famData.name} (${famData.customId})` },
-                position: { x: 0, y: 0 },
-                style: {
-                    background: '#065f46',
-                    color: '#fff',
-                    border: '1px solid #065f46',
-                    width: 180,
-                    borderRadius: 8,
-                    padding: '8px',
-                    textAlign: 'center',
-                    fontWeight: 'bold',
-                    fontSize: '13px',
-                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
-                }
-            })
-
-            // Houses
-            housesList.forEach((house: any) => {
-                newNodes.push({
-                    id: house._id,
-                    data: { label: house.name },
-                    position: { x: 0, y: 0 },
-                    style: {
-                        background: '#ffffff',
-                        border: '1px solid #d4d4d8',
-                        width: 160,
-                        borderRadius: 6,
-                        padding: '6px',
-                        textAlign: 'center',
-                        fontSize: '12px',
-                        fontWeight: '500'
-                    }
-                })
-                newEdges.push({
-                    id: `e - root - ${house._id} `,
-                    source: 'root',
-                    target: house._id,
-                    type: 'smoothstep',
-                    animated: true,
-                    style: { stroke: '#a1a1aa' }
-                })
-            })
-
-            // Members Nodes
-            membersList.forEach((member: any) => {
-                const isExplicitHead = housesList.some((h: any) => {
-                    const hHeadId = h.head ? (typeof h.head === 'string' ? h.head : h.head._id) : null;
-                    return hHeadId === member._id;
-                });
-
-                const isHead = member.relationshipToHead === 'Head' || isExplicitHead;
-                const isResident = member.relationshipToHead === 'Resident';
-
-                // Determine Spouse status relation
-                let isSpouse = false;
-                if (member.spouse) isSpouse = true;
-
-                newNodes.push({
-                    id: member._id,
-                    type: 'member', // Use Custom Node
-                    data: {
-                        label: member.name,
-                        subLabel: isHead ? 'Head' : member.relationshipToHead,
-                        gender: member.gender,
-                        dateOfBirth: member.dateOfBirth,
-                        isHead: isHead,
-                        isResident: isResident,
-                        isSpouse: isSpouse,
-                        status: member.status // Pass status for visual indication
-                    },
-                    position: { x: 0, y: 0 },
-                    // Inline styling removed
-                    style: { width: 220, height: 120 }
-                })
-            })
-
-            // --- Post-Process House Connections ---
-            // connect members to their house or root
-
-            const processedAnchors = new Set<string>();
-            const headsAssignedByParent = new Set<string>();
-
-            // Strategy: Use relationshipToHead to drive connections where possible
-
-            membersList.forEach((member: any) => {
-                // Skip if already processed
-                if (processedAnchors.has(member._id)) return;
-
-                const parentId = member.house ? member.house._id : 'root';
-
-                // If member is Spouse of someone else who is already anchored to House/Root?
-                // (Marriage logic handles spouse-spouse link, but we usually want one of them anchored to the House Node)
-
-                // If relationshipToHead is 'Head', they are the primary anchor.
-                if (member.relationshipToHead === 'Head') {
-                    newEdges.push({
-                        id: `e-${parentId}-${member._id}`,
-                        source: parentId,
-                        target: member._id,
-                        type: 'smoothstep',
-                        style: { stroke: '#ca8a04', strokeWidth: 2 },
-                        label: 'Head of House',
-                        labelStyle: { fill: '#a16207', fontWeight: 700, fontSize: 10 },
-                        labelBgStyle: { fill: '#fef9c3' }
-                    });
-                    processedAnchors.add(member._id);
-                    headsAssignedByParent.add(parentId);
-                    return;
-                }
-
-                // If relationshipToHead is 'Resident' (Explicit), connect as resident
-                if (member.relationshipToHead === 'Resident') {
-                    newEdges.push({
-                        id: `e-${parentId}-${member._id}`,
-                        source: parentId,
-                        target: member._id,
-                        type: 'smoothstep',
-                        style: { stroke: '#a1a1aa' },
-                        label: 'Resident',
-                        labelStyle: { fill: '#a1a1aa', fontSize: 9 }
-                    });
-                    processedAnchors.add(member._id);
-                    return;
-                }
-
-                // Fallback: If "Other" / "Son" / etc but NO parents found in graph -> Connect to House as "Resident" (or Member)
-                // This handles the "First Created" logic if 'Head' wasn't explicitly set yet, OR simply loose members.
-                const hasParents = member.parents && member.parents.length > 0;
-                if (!hasParents && !member.spouse) { // If spouse exists, let marriage logic handle or spouse anchor them? No, we need at least one anchor.
-
-                    // Check if their spouse is already anchored?
-                    // Verify complex cases later. For now, if no parents, anchor to house.
-
-                    // But if they have a spouse, maybe the spouse is the Head?
-                    // If spouse is Head, this member is connected via Marriage Node (handled below), so NO house edge needed?
-                    // YES. Layout engine handles floating clusters if they are connected.
-                    // But we want visual hierarchy. Only Roots need House Edge.
-
-                    // So: If no parents, and not Head...
-
-                    // Check if spouse is Head? member.spouse -> check ID -> check relationshipToHead
-                    let spouseIsHead = false;
-                    if (member.spouse) {
-                        const spouseId = typeof member.spouse === 'string' ? member.spouse : member.spouse._id;
-                        const spouse = membersList.find((m: any) => m._id === spouseId);
-                        if (spouse && spouse.relationshipToHead === 'Head') spouseIsHead = true;
-                    }
-
-                    if (!spouseIsHead) {
-                        // Then this member is a Root resident (or Head fallback)
-                        const houseHasHead = headsAssignedByParent.has(parentId);
-
-                        let label = 'Member';
-                        let style = { stroke: '#cbd5e1' } as any;
-
-                        if (!houseHasHead && !member.spouse) { // First singleton becomes Head heuristic
-                            label = 'Head of House';
-                            style = { stroke: '#ca8a04', strokeWidth: 2 };
-                            headsAssignedByParent.add(parentId);
-                            // Update local styling for consistent visual? (Node style was set above, this is Edge)
-                        }
-
-                        newEdges.push({
-                            id: `e-${parentId}-${member._id}`,
-                            source: parentId,
-                            target: member._id,
-                            type: 'smoothstep',
-                            style: style,
-                            label: label,
-                            labelStyle: { fill: '#71717a', fontSize: 9 }
-                        });
-                        processedAnchors.add(member._id);
-                    }
-                }
-            });
-
-            // Track processed marriages to avoid duplicates
-            const processedMarriages = new Set<string>();
-
-            // 1. Process Marriages first to create Marriage Nodes
-            membersList.forEach((member: any) => {
-                if (member.spouse) {
-                    const sid = typeof member.spouse === 'string' ? member.spouse : member.spouse._id
-                    // Ensure we only process each couple once (use sorted IDs key)
-                    const coupleId = [member._id, sid].sort().join('-')
-
-                    if (!processedMarriages.has(coupleId) && membersList.find((m: any) => m._id === sid)) {
-                        processedMarriages.add(coupleId)
-                        const marriageNodeId = `marriage - ${coupleId} `
-
-                        // Add Marriage Node (Invisible or small dot)
-                        newNodes.push({
-                            id: marriageNodeId,
-                            data: { label: '' },
-                            position: { x: 0, y: 0 },
-                            style: {
-                                width: 10,
-                                height: 10,
-                                background: '#a855f7',
-                                borderRadius: '50%',
-                                border: 'none'
-                            },
-                            // We don't want to show this node prominently, just a junction
-                        })
-
-                        // Edges from Spouses to Marriage Node
-                        // Husband -> Node
-                        newEdges.push({
-                            id: `e - ${member._id} -${marriageNodeId} `,
-                            source: member._id,
-                            target: marriageNodeId,
-                            type: 'smoothstep',
-                            style: { stroke: '#a855f7', strokeWidth: 1.5 },
-                            label: member.gender === 'Male' ? 'Husband' : 'Wife',
-                            labelStyle: { fill: '#a855f7', fontSize: 9 }
-                        })
-                        // Wife -> Node
-                        newEdges.push({
-                            id: `e - ${sid} -${marriageNodeId} `,
-                            source: sid,
-                            target: marriageNodeId,
-                            type: 'smoothstep',
-                            style: { stroke: '#a855f7', strokeWidth: 1.5 },
-                            // Determine label for the other spouse
-                            label: membersList.find((m: any) => m._id === sid)?.gender === 'Male' ? 'Husband' : 'Wife',
-                            labelStyle: { fill: '#a855f7', fontSize: 9 }
-                        })
-                    }
-                }
-            })
-
-            // Second Pass: Connect Children to Marriage Nodes or Single Parents
-            membersList.forEach((member: any) => {
-                if (member.parents && member.parents.length > 0) {
-                    // Check if parents are a couple
-                    const p1 = member.parents[0]
-                    const p2 = member.parents[1]
-                    const p1Id = typeof p1 === 'string' ? p1 : p1?._id
-                    const p2Id = typeof p2 === 'string' ? p2 : p2?._id
-
-                    let connectedToMarriage = false
-
-                    if (p1Id && p2Id) {
-                        const coupleId = [p1Id, p2Id].sort().join('-')
-                        const marriageNodeId = `marriage - ${coupleId} `
-                        // Check if this marriage node exists (i.e. both parents are in the graph and linked)
-                        if (newNodes.find(n => n.id === marriageNodeId)) {
-                            // Connect Marriage Node -> Child
-                            newEdges.push({
-                                id: `e - ${marriageNodeId} -${member._id} `,
-                                source: marriageNodeId,
-                                target: member._id,
-                                type: 'smoothstep',
-                                style: { stroke: '#2563eb', strokeWidth: 1.5 },
-                                label: member.gender === 'Male' ? 'Son' : 'Daughter',
-                                labelStyle: { fill: '#2563eb', fontSize: 9, fontWeight: 600 }
-                            })
-                            connectedToMarriage = true
-                        }
-                    }
-
-                    // If not connected via marriage node (e.g. single parent or parents not linked as spouse), connect directly
-                    if (!connectedToMarriage) {
-                        member.parents.forEach((p: any) => {
-                            const pid = typeof p === 'string' ? p : p._id
-                            if (membersList.find((m: any) => m._id === pid)) {
-                                newEdges.push({
-                                    id: `e - parent - ${pid} -${member._id} `,
-                                    source: pid,
-                                    target: member._id,
-                                    type: 'smoothstep',
-                                    style: { stroke: '#2563eb', strokeWidth: 1.5 },
-                                    label: member.gender === 'Male' ? 'Son' : 'Daughter',
-                                    labelStyle: { fill: '#2563eb', fontSize: 9 }
-                                })
-                            }
-                        })
-                    }
-                }
-            })
-
-            const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(newNodes, newEdges);
-            setNodes(layoutedNodes)
-            setEdges(layoutedEdges)
-
         } catch (error) {
             console.error(error)
             toast.error("Failed to load family data")
         } finally {
             setLoading(false)
         }
-    }, [id, setNodes, setEdges])
+    }, [id])
 
     useEffect(() => {
         if (id) fetchData()
@@ -511,6 +149,16 @@ export default function FamilyDetailDashboard() {
         }
     }
 
+    const handleMemberClick = useCallback((memberId: string) => {
+        router.push(`/dashboard/members/${memberId}`)
+    }, [router])
+
+    const handleTreeNodeClick = useCallback((node: any) => {
+        if (node?.data?.kind === 'house' && node?.data?.houseId) {
+            router.push(`/dashboard/houses/${node.data.houseId}`)
+        }
+    }, [router])
+
     if (loading) {
         return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin text-muted-foreground" /></div>
     }
@@ -530,13 +178,17 @@ export default function FamilyDetailDashboard() {
         }
     })
 
-    const onNodeClick = (_: any, node: any) => {
-        if (node.type === 'member') {
-            router.push(`/dashboard/members/${node.id}`)
-        } else if (!node.id.startsWith('root') && !node.id.startsWith('marriage')) {
-            router.push(`/dashboard/houses/${node.id}`)
-        }
-    }
+    const visualTree = (
+        <FamilyTree
+            mode="family"
+            family={family}
+            houses={houses}
+            members={members}
+            onMemberClick={handleMemberClick}
+            onNodeClick={handleTreeNodeClick}
+            className="bg-muted/40"
+        />
+    )
 
     // Prepare content variables or just render inline
     const familyDirectoryContent = (
@@ -720,19 +372,7 @@ export default function FamilyDetailDashboard() {
                 </div>
                 {/* Right Pane: Visual Tree */}
                 <div className="col-span-3 h-full relative bg-muted/40">
-                    <ReactFlow
-                        nodes={nodes}
-                        edges={edges}
-                        onNodesChange={onNodesChange}
-                        onEdgesChange={onEdgesChange}
-                        nodeTypes={nodeTypes}
-                        onNodeClick={onNodeClick}
-                        fitView
-                        attributionPosition="bottom-right"
-                    >
-                        <Controls className="bg-card border-border shadow-sm" />
-                        <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#cbd5e1" />
-                    </ReactFlow>
+                    {visualTree}
                 </div>
             </div>
 
@@ -755,19 +395,7 @@ export default function FamilyDetailDashboard() {
                     </TabsContent>
 
                     <TabsContent value="tree" className="flex-1 overflow-hidden m-0 p-0 h-full data-[state=inactive]:hidden relative bg-muted/40">
-                        <ReactFlow
-                            nodes={nodes}
-                            edges={edges}
-                            onNodesChange={onNodesChange}
-                            onEdgesChange={onEdgesChange}
-                            nodeTypes={nodeTypes}
-                            onNodeClick={onNodeClick}
-                            fitView
-                            attributionPosition="bottom-right"
-                        >
-                            <Controls className="bg-card border-border shadow-sm" />
-                            <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#cbd5e1" />
-                        </ReactFlow>
+                        {visualTree}
                     </TabsContent>
                 </Tabs>
             </div>

@@ -45,32 +45,6 @@ const data = {
           url: "/dashboard",
           icon: LayoutDashboard,
         },
-        {
-          title: "WhatsApp",
-          url: "/dashboard/whatsapp",
-          icon: MessageCircle,
-          items: [
-            {
-              title: "Inbox",
-              url: "/dashboard/whatsapp",
-            },
-            {
-              title: "Bulk Messaging",
-              url: "/dashboard/whatsapp/broadcast",
-              icon: Megaphone,
-            },
-            {
-              title: "Templates",
-              url: "/dashboard/whatsapp/templates",
-              icon: LayoutTemplate,
-            },
-            {
-              title: "Dues Reminders",
-              url: "/dashboard/whatsapp/reminders",
-              icon: Bell,
-            },
-          ],
-        },
       ],
     },
     {
@@ -85,7 +59,7 @@ const data = {
               title: "Accounts",
               url: "/dashboard/accounts",
             },
-               {
+            {
               title: "Receipts (Income)",
               url: "/dashboard/receipts",
             },
@@ -101,26 +75,10 @@ const data = {
               title: "Rent Collections",
               url: "/dashboard/rent/collections",
             },
-               {
+            {
               title: "Loans",
               url: "/dashboard/payables",
             },
-            {
-              title: "Transactions",
-              url: "/dashboard/transactions",
-            },
-            {
-              title: "Income & Expense Report",
-              url: "/dashboard/reports/income-expense",
-            },
-            {
-              title: "Receivables Report",
-              url: "/dashboard/reports/receivables",
-            },
-            {
-              title: "Payables Report",
-              url: "/dashboard/reports/payables",
-            }
           ]
         },
         {
@@ -153,15 +111,15 @@ const data = {
               icon: Building2
             },
               {
-              title: "Inventory (Assets)",
-              url: "/dashboard/inventory",
-              icon: Package
-            },
-            {
               title: "Rental Contracts",
               url: "/dashboard/contracts",
               icon: FileText
             },
+            {
+              title: "Inventory (Assets)",
+              url: "/dashboard/inventory",
+              icon: Package
+            }
           ]
         },
         {
@@ -178,7 +136,35 @@ const data = {
         },
       ],
     },
-     {
+    {
+      label: "Reports",
+      items: [
+        {
+          title: "Reports",
+          url: "#",
+          icon: FileText,
+          items: [
+            {
+              title: "Transactions",
+              url: "/dashboard/transactions",
+            },
+            {
+              title: "Income & Expense Report",
+              url: "/dashboard/reports/income-expense",
+            },
+            {
+              title: "Receivables Report",
+              url: "/dashboard/reports/receivables",
+            },
+            {
+              title: "Payables Report",
+              url: "/dashboard/reports/payables",
+            }
+          ]
+        }
+      ],
+    },
+    {
       label: "Messaging",
       items: [
         {
@@ -209,15 +195,15 @@ const data = {
         },
       ],
     },
-     {
+    {
       label: "Documents",
       items: [
         {
           title: "Certificates",
           url: "#",
           icon: FileText,
-            items: [
-        {
+          items: [
+            {
               title: "Nikah Register",
               url: "/dashboard/nikah-registers",
             },
@@ -226,7 +212,7 @@ const data = {
               url: "/dashboard/death-registers",
               icon: Heart
             },
-      ],
+          ],
         },
       ],
     },

@@ -88,6 +88,17 @@
   --chart-3: oklch(0.52 0.05 60); /* Muted bronze */
   --chart-4: oklch(0.68 0.15 45); /* Amber */
   --chart-5: oklch(0.40 0.05 75); /* Dark olive gold */
+
+  /* Family tree connectors */
+  --tree-house: oklch(0.42 0.09 160); /* Deep green - family / house root */
+  --tree-branch: oklch(0.62 0.02 85); /* Neutral - family to house */
+  --tree-head: oklch(0.62 0.13 68); /* Gold - house to head of house */
+  --tree-spouse: oklch(0.53 0.21 300); /* Purple - marriage */
+  --tree-child: oklch(0.50 0.17 255); /* Blue - parent to child */
+  --tree-resident: oklch(0.60 0.02 85); /* Neutral - unrelated resident */
+  --tree-grid: oklch(0.80 0.015 85); /* Dot grid */
+  --tree-male: oklch(0.55 0.07 250); /* Subtle slate blue accent */
+  --tree-female: oklch(0.60 0.10 350); /* Subtle rose accent */
   
   /* Sidebar (Adapted to match the aesthetic) */
   --sidebar: oklch(0.95 0.015 85);
@@ -130,6 +141,17 @@
   --chart-3: oklch(0.68 0.06 60);
   --chart-4: oklch(0.75 0.15 45);
   --chart-5: oklch(0.85 0.1 78);
+
+  /* Family tree connectors */
+  --tree-house: oklch(0.52 0.10 160);
+  --tree-branch: oklch(0.68 0.02 85);
+  --tree-head: oklch(0.78 0.14 78);
+  --tree-spouse: oklch(0.70 0.17 300);
+  --tree-child: oklch(0.68 0.14 255);
+  --tree-resident: oklch(0.62 0.02 85);
+  --tree-grid: oklch(0.34 0.01 85);
+  --tree-male: oklch(0.68 0.08 250);
+  --tree-female: oklch(0.72 0.10 350);
   
   --sidebar: oklch(0.2 0.01 85);
   --sidebar-foreground: oklch(0.92 0.02 85);

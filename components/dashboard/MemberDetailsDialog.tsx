@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Crown, User, Calendar, Phone, Briefcase, Heart, MapPin, Mail, GraduationCap, Building, Coins, LayoutGrid } from "lucide-react"
 import { HouseCollectionTab } from "@/components/dashboard/HouseCollectionTab"
+import { calculateAge as calculateAgeFromDob, formatDateOfBirth } from "@/lib/family-tree"
 
 interface MemberDetailsDialogProps {
     member: any
@@ -20,20 +21,12 @@ export function MemberDetailsDialog({ member, open, onOpenChange, onEdit, onUpda
     if (!member) return null
 
     const formatDate = (dateString: string) => {
-        if (!dateString) return "N/A"
-        return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+        return formatDateOfBirth(dateString) || "N/A"
     }
 
     const calculateAge = (dob: string) => {
-        if (!dob) return ""
-        const today = new Date()
-        const birthDate = new Date(dob)
-        let age = today.getFullYear() - birthDate.getFullYear()
-        const m = today.getMonth() - birthDate.getMonth()
-        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-            age--
-        }
-        return `${age} years`
+        const age = calculateAgeFromDob(dob)
+        return age === null ? "" : `${age} years`
     }
 
     const Field = ({ icon: Icon, label, value, className }: any) => (
