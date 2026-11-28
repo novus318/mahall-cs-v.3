@@ -272,7 +272,7 @@ export default function MemberDetailPage() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleMoveOut} className="bg-chart-2 text-foreground hover:bg-chart-2/90">
+                        <AlertDialogAction onClick={handleMoveOut} >
                             Confirm Move Out
                         </AlertDialogAction>
                     </AlertDialogFooter>
