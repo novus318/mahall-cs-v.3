@@ -573,6 +573,11 @@ export default function HouseDetailPage() {
                         {house?.name}
                     </h1>
                     <p className="text-xs text-muted-foreground font-mono">{house?.customId}</p>
+                    {house?.houseNumber && (
+                        <span className="inline-flex h-5 items-center rounded border bg-muted px-1.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                            #{house.houseNumber}
+                        </span>
+                    )}
                 </div>
 
                 {/* View Switcher (Desktop) */}

@@ -149,7 +149,7 @@ export default function CreatePaymentPage() {
                 isPaid,
                 items: validItems.map(i => ({ description: i.description, amount: Number(i.amount) }))
             });
-            toast.success(isPaid ? "Payment completed successfully" : "Purchase recorded as pending (on credit)");
+            toast.success(isPaid ? "Payment completed successfully" : "recorded as pending (on credit)");
             router.push('/dashboard/payments');
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to create payment");
@@ -165,10 +165,10 @@ export default function CreatePaymentPage() {
                     <Button variant="ghost" size="icon" onClick={() => router.back()} className="mt-1 sm:mt-0"><ArrowLeft className="h-5 w-5" /></Button>
                     <div>
                         <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent px-3 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-                            {isPaid ? "Expense · New Payment" : "Expense · Credit Purchase"}
+                            {isPaid ? "Expense · New Payment" : "Expense · Credit"}
                         </span>
                         <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mt-2">
-                            {isPaid ? "Record Payment" : "Record Purchase (On Credit)"}
+                            {isPaid ? "Record Payment" : "Record (On Credit)"}
                         </h2>
                         <p className="text-muted-foreground text-sm mt-1">
                             {isPaid
@@ -194,7 +194,7 @@ export default function CreatePaymentPage() {
                             <p className="text-xs text-muted-foreground max-w-xl">
                                 {isPaid
                                     ? "Completed — the amount is deducted from the selected account right away."
-                                    : "Pending — recorded as a credit purchase (goods received on credit). No account is debited until it is settled later."}
+                                    : "Pending — recorded as a credit (goods received on credit). No account is debited until it is settled later."}
                             </p>
                         </div>
                         <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 shrink-0">
@@ -214,7 +214,7 @@ export default function CreatePaymentPage() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
                         <div className="space-y-1 md:col-span-2">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                {isPaid ? "Payment Date" : "Purchase Date"}
+                                {isPaid ? "Payment Date" : " Date"}
                             </Label>
                             <Popover open={dateOpen} onOpenChange={setDateOpen}>
                                 <PopoverTrigger asChild>
@@ -323,7 +323,7 @@ export default function CreatePaymentPage() {
                                     <div className="flex items-center gap-2 border-b-2 border-dashed border-input px-0 py-3 h-auto">
                                         <CreditCard className="h-4 w-4 text-muted-foreground" />
                                         <span className="text-sm text-muted-foreground">
-                                            No account — the account is selected when this purchase is paid later.
+                                            No account.
                                         </span>
                                     </div>
                                 </>
@@ -332,7 +332,7 @@ export default function CreatePaymentPage() {
 
                         <div className="space-y-1 md:col-span-2">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                {isPaid ? "Paid To (Payee)" : "Purchased From (Supplier)"}
+                                {isPaid ? "Paid To (Payee)" : "From"}
                             </Label>
                             <Input
                                 placeholder={isPaid ? "Enter Name of Person or Entity..." : "Enter Supplier / Vendor Name..."}
@@ -439,7 +439,7 @@ export default function CreatePaymentPage() {
                         <Input
                             placeholder={isPaid
                                 ? "Any additional notes or remarks for this voucher..."
-                                : "Purchase terms, due date or settlement notes..."}
+                                : "terms, due date or settlement notes..."}
                             className={underlineInput}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}

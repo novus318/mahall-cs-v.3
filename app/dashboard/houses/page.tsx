@@ -63,6 +63,7 @@ export default function HousesPage() {
     const [isEditOpen, setIsEditOpen] = useState(false)
     const [formData, setFormData] = useState({
         name: "",
+        houseNumber: "",
         address: "",
         familyId: "independent", // Default or value for no family
     })
@@ -158,14 +159,14 @@ export default function HousesPage() {
     }
 
     const downloadSample = () => {
-        const headers = ["name", "familyCustomId", "address"];
+        const headers = ["name", "houseNumber", "familyCustomId", "address"];
         const rows = [
-            ["House SMP-1", "SMP", "123 Main St"],
-            ["House SMP-2", "SMP", "123 Main St"],
-            ["House ANF-1", "ANF", "456 Side Ave"],
-            ["House ANF-2", "ANF", "456 Side Ave"],
-            ["House IN-1", "IN", "456 Side Ave"],
-            ["House IN-2", "IN", "456 Side Ave"],
+            ["House SMP-1", "SMP-1", "SMP", "123 Main St"],
+            ["House SMP-2", "SMP-2", "SMP", "123 Main St"],
+            ["House ANF-1", "ANF-1", "ANF", "456 Side Ave"],
+            ["House ANF-2", "ANF-2", "ANF", "456 Side Ave"],
+            ["House IN-1", "IN-1", "IN", "456 Side Ave"],
+            ["House IN-2", "IN-2", "IN", "456 Side Ave"],
         ];
         const csvContent = [
             headers.join(","),
@@ -195,9 +196,10 @@ export default function HousesPage() {
                 return
             }
 
-            const headers = ["ID", "Name", "Family", "Address"]
+            const headers = ["ID", "House No.", "Name", "Family", "Address"]
             const rows = housesToExport.map((h: any) => [
                 h.customId,
+                `"${h.houseNumber || ""}"`,
                 `"${h.name}"`,
                 `"${h.family ? h.family.name : 'Independent'}"`,
                 `"${h.address || ""}"`
@@ -244,7 +246,7 @@ export default function HousesPage() {
             await createHouse(dataToSend)
             toast.success("House created successfully")
             setIsOpen(false)
-            setFormData({ name: "", address: "", familyId: "independent" })
+            setFormData({ name: "", houseNumber: "", address: "", familyId: "independent" })
             fetchHouses()
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to create house")
@@ -256,6 +258,7 @@ export default function HousesPage() {
         try {
             await updateHouse(editData._id, {
                 name: editData.name,
+                houseNumber: editData.houseNumber || "",
                 address: editData.address
             })
             toast.success("House updated successfully")
@@ -396,6 +399,19 @@ export default function HousesPage() {
                                         />
                                     </div>
                                     <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="houseNumber" className="text-right">
+                                            House No.
+                                        </Label>
+                                        <Input
+                                            id="houseNumber"
+                                            name="houseNumber"
+                                            value={formData.houseNumber}
+                                            onChange={handleInputChange}
+                                            placeholder="e.g. 12/A or SMP-1"
+                                            className="col-span-3"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-4 items-center gap-4">
                                         <Label htmlFor="address" className="text-right">
                                             Address
                                         </Label>
@@ -527,6 +543,17 @@ export default function HousesPage() {
                                     />
                                 </div>
                                 <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="edit-houseNumber" className="text-right">House No.</Label>
+                                    <Input
+                                        id="edit-houseNumber"
+                                        name="houseNumber"
+                                        value={editData.houseNumber || ""}
+                                        onChange={handleEditChange}
+                                        placeholder="e.g. 12/A or SMP-1"
+                                        className="col-span-3"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
                                     <Label htmlFor="edit-address" className="text-right">Address</Label>
                                     <Textarea
                                         id="edit-address"
@@ -603,7 +630,7 @@ export default function HousesPage() {
                         <div className="relative w-full sm:w-64">
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
-                                placeholder="Search by name, ID or address..."
+                                placeholder="Search by name, custom ID, house no. or address..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="h-9 bg-background pl-9 text-sm"
@@ -632,6 +659,7 @@ export default function HousesPage() {
                         <TableHeader className="bg-muted/40">
                             <TableRow className="hover:bg-transparent">
                                 <TableHead className="w-[100px] h-9 text-xs font-semibold uppercase tracking-wider">ID</TableHead>
+                                <TableHead className="w-[110px] h-9 text-xs font-semibold uppercase tracking-wider">House No.</TableHead>
                                 <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">Name</TableHead>
                                 <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">Family</TableHead>
                                 <TableHead className="h-9 text-xs font-semibold uppercase tracking-wider">Address</TableHead>
@@ -642,13 +670,13 @@ export default function HousesPage() {
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="h-24 text-center">
+                                    <TableCell colSpan={7} className="h-24 text-center">
                                         <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
                                     </TableCell>
                                 </TableRow>
                             ) : houses.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="h-24 text-center text-sm text-muted-foreground">
+                                    <TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">
                                         No houses found.
                                     </TableCell>
                                 </TableRow>
@@ -656,6 +684,9 @@ export default function HousesPage() {
                                 houses.map((house: any) => (
                                     <TableRow key={house._id} className="hover:bg-muted/50">
                                         <TableCell className="py-2 text-sm font-mono font-medium">{house.customId}</TableCell>
+                                        <TableCell className="py-2 text-sm font-mono font-medium">
+                                            {house.houseNumber ? house.houseNumber : <span className="text-muted-foreground italic text-xs font-sans">-</span>}
+                                        </TableCell>
                                         <TableCell className="py-2 text-sm font-medium">{house.name}</TableCell>
                                         <TableCell className="py-2 text-sm">
                                             {house.family ? (

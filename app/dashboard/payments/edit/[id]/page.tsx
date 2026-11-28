@@ -140,7 +140,7 @@ export default function EditPaymentPage() {
         setSettleDate(merged);
     };
 
-    // Switching the status toggle: Pending (credit purchase) <-> Completed (paid)
+    // Switching the status toggle: Pending (credit) <-> Completed (paid)
     const handleStatusToggle = (checked: boolean) => {
         if (paymentStatus === 'DELETED') return;
 
@@ -277,13 +277,13 @@ export default function EditPaymentPage() {
                     <Button variant="ghost" size="icon" onClick={() => router.back()} className="mt-1 sm:mt-0"><ArrowLeft className="h-5 w-5" /></Button>
                     <div>
                         <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent px-3 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-                            {isCompleted ? "Expense · Edit Payment" : "Expense · Credit Purchase"}
+                            {isCompleted ? "Expense · Edit Payment" : "Expense · Credit"}
                         </span>
                         <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mt-2">
-                            {isCompleted ? "Update Payment" : "Update Purchase (On Credit)"}
+                            {isCompleted ? "Update Payment" : "Update Record (On Credit)"}
                         </h2>
                         <p className="text-muted-foreground text-sm mt-1">
-                            {isCompleted ? "Modify payment details." : "Modify the credit purchase details."}
+                            {isCompleted ? "Modify payment details." : "Modify the credit record details."}
                         </p>
                     </div>
                 </div>
@@ -324,7 +324,7 @@ export default function EditPaymentPage() {
                             <p className="text-xs text-muted-foreground max-w-xl">
                                 {isCompleted
                                     ? "Completed — the amount was deducted from the selected account."
-                                    : "Pending — recorded as a credit purchase (goods received on credit). No account is debited until it is settled later."}
+                                    : "Pending — recorded as a credit (goods received on credit). No account is debited until it is settled later."}
                             </p>
                         </div>
                         <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 shrink-0">
@@ -345,7 +345,7 @@ export default function EditPaymentPage() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
                         <div className="space-y-1 md:col-span-2">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                {isCompleted ? "Payment Date" : "Purchase Date"}
+                                {isCompleted ? "Payment Date" : "Record Date"}
                             </Label>
                             <Popover open={dateOpen} onOpenChange={setDateOpen}>
                                 <PopoverTrigger asChild>
@@ -454,7 +454,7 @@ export default function EditPaymentPage() {
                                     <div className="flex items-center gap-2 border-b-2 border-dashed border-input px-0 py-3 h-auto">
                                         <CreditCard className="h-4 w-4 text-muted-foreground" />
                                         <span className="text-sm text-muted-foreground">
-                                            No account — the account is selected when this purchase is paid later.
+                                            No account.
                                         </span>
                                     </div>
                                 </>
@@ -463,7 +463,7 @@ export default function EditPaymentPage() {
 
                         <div className="space-y-1 md:col-span-2">
                             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                {isCompleted ? "Paid To (Payee)" : "Purchased From (Supplier)"}
+                                {isCompleted ? "Paid To (Payee)" : "From"}
                             </Label>
                             <Input
                                 placeholder={isCompleted ? "Enter Name of Person or Entity..." : "Enter Supplier / Vendor Name..."}
@@ -582,7 +582,7 @@ export default function EditPaymentPage() {
                         <Input
                             placeholder={isCompleted
                                 ? "Any additional notes or remarks for this voucher..."
-                                : "Purchase terms, due date or settlement notes..."}
+                                : "Record terms, due date or settlement notes..."}
                             className={underlineInput}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
@@ -630,7 +630,7 @@ export default function EditPaymentPage() {
                             }
                         }} disabled={loading}>
                             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                            {isCompleted ? 'Update Payment' : 'Update Purchase'}
+                            {isCompleted ? 'Update Payment' : 'Update record'}
                         </Button>
                     </div>
                 </div>
@@ -642,7 +642,7 @@ export default function EditPaymentPage() {
                     <DialogHeader>
                         <DialogTitle>Complete Payment</DialogTitle>
                         <DialogDescription>
-                            Settle this credit purchase now — choose the account it is paid from and when it was paid.
+                            Settle this credit payment now — choose the account it is paid from and when it was paid.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-2">
@@ -707,13 +707,13 @@ export default function EditPaymentPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Revert a completed payment back to a pending credit purchase */}
+            {/* Revert a completed payment back to a pending credit */}
             <AlertDialog open={isRevertDialogOpen} onOpenChange={setIsRevertDialogOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>Revert to Pending?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This voucher was completed. Reverting it will return the amount to the account it was paid from and turn it back into a credit purchase.
+                            This voucher was completed. Reverting it will return the amount to the account it was paid from and turn it back into a credit record.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
