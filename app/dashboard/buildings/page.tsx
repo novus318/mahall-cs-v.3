@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Plus, Building2, MapPin, Search, Home, Loader2, MoreHorizontal, Settings2, Trash2, Edit2, Pencil, Trash } from 'lucide-react';
+import { Plus, Building2, MapPin, Search, Home, Loader2, MoreHorizontal, Settings2, Trash2, Edit2, Pencil, Trash, User, UserX } from 'lucide-react';
+import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -177,6 +178,8 @@ export default function BuildingsPage() {
     };
 
     // Helpers
+    const occupiedCount = rooms.filter((r) => r.status === 'OCCUPIED').length;
+
     const filteredBuildings = buildings.filter(b =>
         b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         b.buildingId.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -250,54 +253,111 @@ export default function BuildingsPage() {
             {/* Manage Rooms Sheet */}
             <Sheet open={isManageRoomsOpen} onOpenChange={setIsManageRoomsOpen}>
                 <SheetContent side="right" className="w-[400px] sm:w-[500px] flex flex-col gap-0 p-0 shadow-2xl border-l">
-                    <div className="p-4 border-b bg-muted/40 backdrop-blur-sm sticky top-0 z-10">
+                    <div className="p-4 border-b bg-muted/40 backdrop-blur-sm sticky top-0 z-10 shrink-0">
                         <SheetTitle className="text-base font-bold flex items-center justify-between">
                             <span>{selectedBuilding?.name}</span>
                             <span className="text-xs font-normal text-muted-foreground">{selectedBuilding?.buildingId}</span>
                         </SheetTitle>
-                        <SheetDescription className="text-xs">Manage units for this building.</SheetDescription>
+                        <SheetDescription className="text-xs">
+                            {rooms.length} unit{rooms.length === 1 ? '' : 's'}
+                            {occupiedCount > 0 ? ` · ${occupiedCount} occupied` : ''}
+                        </SheetDescription>
 
                         {/* Simplified Add Room */}
                         <div className="mt-4 p-3 bg-background border rounded-lg shadow-sm">
                             <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1"><Plus className="h-3 w-3" /> Add Unit</h4>
                             <Form {...roomForm}>
-                                <form onSubmit={roomForm.handleSubmit(onAddRoom)} className="flex items-center gap-2">
+                                <form onSubmit={roomForm.handleSubmit(onAddRoom)} className="flex items-start gap-2">
                                     <FormField control={roomForm.control} name="roomNumber" render={({ field }) => (
-                                        <FormItem className="flex-1 space-y-0">
+                                        <FormItem className="flex-1 space-y-1">
                                             <FormControl><Input placeholder="Unit / Shop Number" className="h-8 text-xs" {...field} /></FormControl>
-                                            <FormMessage className="text-[10px] mt-1 absolute" />
+                                            <FormMessage className="text-[10px]" />
                                         </FormItem>
                                     )} />
-                                    <Button type="submit" size="sm" className="h-8 px-4 bg-primary text-primary-foreground">Add</Button>
+                                    <Button type="submit" size="sm" className="h-8 px-4 shrink-0 bg-primary text-primary-foreground">Add</Button>
                                 </form>
                             </Form>
                         </div>
                     </div>
 
-                    <ScrollArea className="flex-1 bg-muted/40">
-                        <div className="p-4 grid grid-cols-2 gap-3 pb-8">
-                            {roomsLoading ? <div className="col-span-full h-20 flex justify-center items-center"><Loader2 className="h-5 w-5 animate-spin" /></div> :
-                                rooms.map((room) => (
-                                    <div key={room._id} className="relative group p-3 rounded-lg border bg-background shadow-sm hover:border-primary/40 transition-all flex flex-col justify-between">
-                                        <div className="flex justify-between items-start">
-                                            <div className="font-mono font-bold text-sm">{room.roomNumber}</div>
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-6 w-6 -mr-2 opacity-50 group-hover:opacity-100"><MoreHorizontal className="h-3 w-3" /></Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
-                                                    <DropdownMenuItem className="text-xs" onClick={() => { setSelectedRoom(room); editRoomForm.reset(room); setIsEditRoomOpen(true); }}><Pencil className="mr-2 h-3 w-3" /> Edit</DropdownMenuItem>
-                                                    <DropdownMenuItem className="text-xs text-destructive" onClick={() => onDeleteRoom(room._id)}><Trash className="mr-2 h-3 w-3" /> Delete</DropdownMenuItem>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </div>
-                                        <div className="mt-2">
-                                            <Badge variant="outline" className={`text-[10px] h-4 px-1.5 font-normal border-0 ${room.status === 'VACANT' ? 'bg-chart-1/10 text-chart-1' : room.status === 'OCCUPIED' ? 'bg-chart-3/10 text-chart-3' : 'bg-destructive/10 text-destructive'}`}>
-                                                {room.status}
-                                            </Badge>
-                                        </div>
+                    <ScrollArea className="flex-1 min-h-0 bg-muted/40">
+                        <div className="p-4 space-y-3 pb-8">
+                            {roomsLoading ? <div className="flex h-20 items-center justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div> :
+                                rooms.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center gap-1.5 py-14 text-center text-muted-foreground">
+                                        <Home className="h-7 w-7 opacity-40" />
+                                        <p className="text-xs font-medium">No units yet</p>
+                                        <p className="text-[11px]">Add the first unit using the field above.</p>
                                     </div>
-                                ))}
+                                ) :
+                                rooms.map((room) => {
+                                    const contract = room.currentContract;
+                                    const isOccupied = room.status === 'OCCUPIED' && !!contract;
+                                    return (
+                                        <div key={room._id} className="group overflow-hidden rounded-lg border bg-background shadow-sm transition-all hover:border-primary/40">
+                                            {/* Unit header */}
+                                            <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                                <div className="flex min-w-0 items-center gap-2">
+                                                    <span className="inline-flex shrink-0 items-center rounded-md border bg-muted px-2 py-0.5 font-mono text-xs font-bold leading-5">
+                                                        {room.roomNumber}
+                                                    </span>
+                                                    <Badge variant="outline" className={`h-4 shrink-0 border-0 px-1.5 text-[10px] font-normal ${room.status === 'VACANT' ? 'bg-chart-1/10 text-chart-1' : room.status === 'OCCUPIED' ? 'bg-chart-3/10 text-chart-3' : 'bg-destructive/10 text-destructive'}`}>
+                                                        {room.status}
+                                                    </Badge>
+                                                </div>
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 opacity-50 group-hover:opacity-100"><MoreHorizontal className="h-3 w-3" /></Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        <DropdownMenuItem className="text-xs" onClick={() => { setSelectedRoom(room); editRoomForm.reset(room); setIsEditRoomOpen(true); }}><Pencil className="mr-2 h-3 w-3" /> Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem className="text-xs text-destructive" onClick={() => onDeleteRoom(room._id)}><Trash className="mr-2 h-3 w-3" /> Delete</DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </div>
+
+                                            {/* Tenant details for occupied units */}
+                                            {isOccupied ? (
+                                                <div className="space-y-2.5 border-t px-3 py-3">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-chart-3/10 text-chart-3">
+                                                            <User className="h-3 w-3" />
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-xs font-semibold leading-tight">{contract.tenant?.name || 'Unnamed tenant'}</p>
+                                                            {contract.tenant?.shopName && (
+                                                                <p className="truncate text-[10px] leading-tight text-muted-foreground">{contract.tenant.shopName}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-2.5">
+                                                        <div className="space-y-0.5">
+                                                            <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Phone</p>
+                                                            <p className="truncate text-[11px] font-medium">{contract.tenant?.phone || '—'}</p>
+                                                        </div>
+                                                        <div className="space-y-0.5">
+                                                            <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Rent</p>
+                                                            <p className="truncate font-mono text-[11px] font-medium">₹{(contract.rentAmount ?? 0).toLocaleString('en-IN')}</p>
+                                                        </div>
+                                                        <div className="space-y-0.5">
+                                                            <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">From</p>
+                                                            <p className="truncate text-[11px] font-medium">{contract.startDate ? format(new Date(contract.startDate), 'dd MMM yyyy') : '—'}</p>
+                                                        </div>
+                                                        <div className="space-y-0.5">
+                                                            <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">To</p>
+                                                            <p className="truncate text-[11px] font-medium">{contract.endDate ? format(new Date(contract.endDate), 'dd MMM yyyy') : '—'}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-1.5 border-t px-3 py-2.5 text-[11px] text-muted-foreground">
+                                                    <UserX className="h-3 w-3 shrink-0" />
+                                                    {room.status === 'MAINTENANCE' ? 'Under maintenance' : 'No tenant assigned'}
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
                         </div>
                     </ScrollArea>
                 </SheetContent>

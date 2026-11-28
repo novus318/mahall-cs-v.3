@@ -783,7 +783,7 @@ export default function InventoryPage() {
             {/* Sheet: Item History */}
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetContent side="right" className="w-[400px] sm:w-[600px] p-0 flex flex-col gap-0">
-                    <div className="p-4 border-b bg-muted/40">
+                    <div className="p-4 border-b bg-muted/40 shrink-0">
                         <SheetHeader>
                             <SheetTitle className="text-base">{selectedItemHistory?.name}</SheetTitle>
                             <SheetDescription className="text-xs">History and Transactions</SheetDescription>
@@ -804,7 +804,7 @@ export default function InventoryPage() {
                         </div>
                     </div>
 
-                    <ScrollArea className="flex-1">
+                    <ScrollArea className="flex-1 min-h-0">
                         <div className="p-4 space-y-6">
                             {/* Transactions Section */}
                             <div>
