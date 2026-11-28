@@ -214,6 +214,7 @@ const data = {
       items: [
         {
           title: "Certificates",
+          url: "#",
           icon: FileText,
             items: [
         {

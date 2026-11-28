@@ -22,7 +22,8 @@ import {
 
 type NavItem = {
   title: string
-  url: string
+  // Parent (collapsible) items point to their children, so they may omit a url
+  url?: string
   icon?: LucideIcon
   isActive?: boolean
   items?: NavItem[]
@@ -38,9 +39,9 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
 
   const isItemActive = (item: NavItem) => {
     if (item.isActive) return true
-    if (!item.items) return item.url !== "#" && pathname === item.url
+    if (!item.items) return !!item.url && item.url !== "#" && pathname === item.url
     return item.items.some(
-      (sub) => sub.url !== "#" && pathname.startsWith(sub.url)
+      (sub) => !!sub.url && sub.url !== "#" && pathname.startsWith(sub.url)
     )
   }
 
@@ -73,9 +74,9 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
                             <SidebarMenuSubItem key={subItem.title}>
                               <SidebarMenuSubButton
                                 asChild
-                                isActive={subItem.url !== "#" && pathname.startsWith(subItem.url)}
+                                isActive={!!subItem.url && subItem.url !== "#" && pathname.startsWith(subItem.url)}
                               >
-                                <a href={subItem.url}>
+                                <a href={subItem.url ?? "#"}>
                                   <span>{subItem.title}</span>
                                 </a>
                               </SidebarMenuSubButton>
@@ -88,7 +89,7 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
                 ) : (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild tooltip={item.title} isActive={isItemActive(item)}>
-                      <a href={item.url}>
+                      <a href={item.url ?? "#"}>
                         {item.icon && <item.icon />}
                         <span>{item.title}</span>
                       </a>
