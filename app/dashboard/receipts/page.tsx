@@ -60,7 +60,7 @@ export default function ReceiptsPage() {
             const dateParam =
                 (fromDate ? `&from=${encodeURIComponent(startOfLocalDay(fromDate))}` : '') +
                 (toDate ? `&to=${encodeURIComponent(endOfLocalDay(toDate))}` : '');
-            const { data } = await api.get(`/receipts?page=${page}&limit=20&search=${search}${categoryParam}${dateParam}`);
+            const { data } = await api.get(`/receipts?page=${page}&limit=20&search=${encodeURIComponent(search)}${categoryParam}${dateParam}`);
             setReceipts(data.data);
             setTotalPages(data.totalPages);
         } catch (error) {
@@ -219,7 +219,7 @@ export default function ReceiptsPage() {
                                 <TableHeader className="bg-muted/40">
                                     <TableRow className="hover:bg-transparent">
                                         <TableHead className="font-semibold text-xs uppercase tracking-wider">Receipt No</TableHead>
-                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Date</TableHead>
+                                        <TableHead className="font-semibold text-xs uppercase tracking-wider">Date & Time</TableHead>
                                         <TableHead className="font-semibold text-xs uppercase tracking-wider">Received From</TableHead>
                                         <TableHead className="font-semibold text-xs uppercase tracking-wider">Category</TableHead>
                                         <TableHead className="font-semibold text-xs uppercase tracking-wider">Deposit Account</TableHead>

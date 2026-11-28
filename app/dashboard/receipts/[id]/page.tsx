@@ -72,7 +72,9 @@ export default function ReceiptDetailPage() {
                         </div>
                         <div className="text-left sm:text-right">
                             <h3 className="text-lg font-mono font-bold text-foreground">{receipt.receiptNo}</h3>
-                            <p className="text-xs text-muted-foreground mt-0.5">Date: {format(new Date(receipt.date), 'dd MMM yyyy')}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                                Date: {format(new Date(receipt.date), 'dd MMM yyyy')} · <span className="tabular-nums">{format(new Date(receipt.date), 'h:mm a')}</span>
+                            </p>
                         </div>
                     </div>
 
