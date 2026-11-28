@@ -194,7 +194,13 @@ export default function EditReceiptPage() {
                                         mode="single"
                                         selected={date}
                                         onSelect={(d) => {
-                                            if (d) setDate(d);
+                                            if (d) {
+                                                // Keep the current time of day on the picked date
+                                                const now = new Date();
+                                                const merged = new Date(d);
+                                                merged.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), 0);
+                                                setDate(merged);
+                                            }
                                             setDateOpen(false);
                                         }}
                                         initialFocus

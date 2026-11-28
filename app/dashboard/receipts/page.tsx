@@ -48,11 +48,18 @@ export default function ReceiptsPage() {
         return () => clearTimeout(timer);
     }, [search, page, categoryFilter, fromDate, toDate]);
 
+    // Build timezone-correct boundaries for the selected calendar days.
+    // Sending full ISO instants keeps filtering aligned with the dates users see.
+    const startOfLocalDay = (value: string) => new Date(`${value}T00:00:00`).toISOString();
+    const endOfLocalDay = (value: string) => new Date(`${value}T23:59:59.999`).toISOString();
+
     const fetchReceipts = async () => {
         setLoading(true);
         try {
             const categoryParam = categoryFilter !== 'ALL' ? `&category=${categoryFilter}` : '';
-            const dateParam = (fromDate ? `&from=${fromDate}` : '') + (toDate ? `&to=${toDate}` : '');
+            const dateParam =
+                (fromDate ? `&from=${encodeURIComponent(startOfLocalDay(fromDate))}` : '') +
+                (toDate ? `&to=${encodeURIComponent(endOfLocalDay(toDate))}` : '');
             const { data } = await api.get(`/receipts?page=${page}&limit=20&search=${search}${categoryParam}${dateParam}`);
             setReceipts(data.data);
             setTotalPages(data.totalPages);
@@ -68,8 +75,8 @@ export default function ReceiptsPage() {
             const { data } = await api.post('/receipts/export', {
                 search,
                 category: categoryFilter !== 'ALL' ? categoryFilter : undefined,
-                from: fromDate || undefined,
-                to: toDate || undefined,
+                from: fromDate ? startOfLocalDay(fromDate) : undefined,
+                to: toDate ? endOfLocalDay(toDate) : undefined,
             }, { responseType: 'blob' });
             const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
             const url = URL.createObjectURL(blob);
@@ -233,7 +240,12 @@ export default function ReceiptsPage() {
                                                 onClick={() => router.push(`/dashboard/receipts/${receipt._id}`)}
                                             >
                                                 <TableCell className="font-mono font-medium">{receipt.receiptNo}</TableCell>
-                                                <TableCell className="text-xs text-muted-foreground">{format(new Date(receipt.date), 'dd MMM yyyy')}</TableCell>
+                                                <TableCell className="align-middle">
+                                                    <div className="flex flex-col leading-tight">
+                                                        <span className="text-xs font-medium">{format(new Date(receipt.date), 'dd MMM yyyy')}</span>
+                                                        <span className="text-[11px] text-muted-foreground tabular-nums">{format(new Date(receipt.date), 'h:mm a')}</span>
+                                                    </div>
+                                                </TableCell>
                                                 <TableCell className="font-medium">{receipt.payer}</TableCell>
                                                 <TableCell><Badge variant="secondary" className="font-normal border-transparent bg-chart-1/10 text-chart-1">{receipt.category?.name}</Badge></TableCell>
                                                 <TableCell className="text-xs text-muted-foreground">{receipt.account?.name}</TableCell>
