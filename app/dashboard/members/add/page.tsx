@@ -65,8 +65,8 @@ export default function AddMemberPage() {
     useEffect(() => {
         const loadPlaces = async () => {
             try {
-                const res: any = await getMemberPlaces()
-                setPlaces(Array.isArray(res?.data) ? res.data : [])
+                const list = await getMemberPlaces()
+                setPlaces(Array.isArray(list) ? list : [])
             } catch (error) {
                 console.error(error)
             }

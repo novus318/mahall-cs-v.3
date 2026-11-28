@@ -17,9 +17,8 @@ export default function MemberPlacesTab() {
     const loadPlaces = async () => {
         setIsFetching(true);
         try {
-            const res: any = await getMemberPlaces();
-            const list = Array.isArray(res?.data) ? res.data : [];
-            setPlaces(list);
+            const list = await getMemberPlaces();
+            setPlaces(Array.isArray(list) ? list : []);
         } catch (error) {
             toast.error("Failed to load member places");
         } finally {
@@ -49,9 +48,8 @@ export default function MemberPlacesTab() {
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            const res: any = await updateMemberPlaces(places);
-            const list = Array.isArray(res?.data) ? res.data : places;
-            setPlaces(list);
+            const list = await updateMemberPlaces(places);
+            setPlaces(Array.isArray(list) ? list : places);
             toast.success("Member places updated");
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to save member places");

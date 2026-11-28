@@ -148,9 +148,20 @@ export const importMembers = async (file: File) => {
 };
 
 // --- Member Places (managed in Settings → Member Places) ---
-export const getMemberPlaces = async () => (await api.get('/settings/member-places')).data;
-export const updateMemberPlaces = async (places: string[]) =>
-    (await api.put('/settings/member-places', { places })).data;
+// NOTE: the response interceptor unwraps `{ status, data }` payloads,
+// so the helper always returns a plain string[].
+const toPlaceList = (payload: any): string[] => {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.data?.data)) return payload.data.data;
+    return [];
+};
+
+export const getMemberPlaces = async (): Promise<string[]> =>
+    toPlaceList((await api.get('/settings/member-places')).data);
+
+export const updateMemberPlaces = async (places: string[]): Promise<string[]> =>
+    toPlaceList((await api.put('/settings/member-places', { places })).data);
 
 // --- Collections ---
 export const updateSubscription = async (type: 'house' | 'member', id: string, data: any) =>

@@ -82,8 +82,8 @@ export function MemberDialog({ open, onOpenChange, defaultFamilyId, defaultHouse
     const loadPlaces = async (currentPlace?: string) => {
         let available: string[] = []
         try {
-            const res: any = await getMemberPlaces()
-            available = Array.isArray(res?.data) ? res.data : []
+            const list = await getMemberPlaces()
+            available = Array.isArray(list) ? list : []
         } catch (error) {
             console.error(error)
         }
