@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import api from '@/lib/axios';
 
@@ -148,6 +149,10 @@ export default function InventoryPage() {
     const [allRentalsPage, setAllRentalsPage] = useState(1);
     const [allRentalsTotalPages, setAllRentalsTotalPages] = useState(1);
 
+    // Inventory Stats (stock + rent receivables)
+    const [inventoryStats, setInventoryStats] = useState<any>(null);
+    const [statsLoading, setStatsLoading] = useState(true);
+
     // Loading States
     const [isSubmittingAddItem, setIsSubmittingAddItem] = useState(false);
     const [isSubmittingEditItem, setIsSubmittingEditItem] = useState(false);
@@ -217,6 +222,30 @@ export default function InventoryPage() {
 
     useEffect(() => {
         fetchAllItems();
+    }, []);
+
+    // Deep link support: /dashboard/inventory?tab=rentals|history|items
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get('tab');
+        if (tab && ['items', 'rentals', 'history'].includes(tab)) {
+            setActiveTab(tab);
+        }
+    }, []);
+
+    const fetchInventoryStats = async () => {
+        try {
+            const { data } = await api.get('/dashboard/inventory');
+            setInventoryStats(data);
+        } catch (e) {
+            console.error('Failed to load inventory stats');
+        } finally {
+            setStatsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchInventoryStats();
     }, []);
 
     const fetchActiveTransactions = async () => {
@@ -330,6 +359,7 @@ export default function InventoryPage() {
             await api.put(`/inventory/transactions/${tx._id}/return`);
             toast.success("Returned");
             fetchItems();
+            fetchInventoryStats();
             if (activeTab === 'rentals') fetchActiveTransactions();
             if (activeTab === 'history') fetchAllRentals();
             if (isHistory && selectedItemHistory) {
@@ -370,6 +400,7 @@ export default function InventoryPage() {
             // Refresh Data
             fetchLedgerReceipts(selectedReturnTx._id);
             fetchItems();
+            fetchInventoryStats();
             if (activeTab === 'rentals') fetchActiveTransactions();
             if (activeTab === 'history') fetchAllRentals();
             if (selectedItemHistory) {
@@ -430,6 +461,88 @@ export default function InventoryPage() {
                         <Plus className="mr-2 h-4 w-4" /> New Item
                     </Button>
                 </div>
+            </div>
+
+            {/* Summary: Stock + Rent Receivables */}
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {statsLoading ? (
+                    [1, 2, 3, 4].map(i => <Skeleton key={i} className="h-[84px] rounded-xl" />)
+                ) : (
+                    <>
+                        <Card className="border shadow-sm">
+                            <CardContent className="p-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs text-muted-foreground">Rent Pending</p>
+                                        <p className="mt-1 text-xl font-bold text-destructive">
+                                            ₹{(inventoryStats?.summary?.totalPending || 0).toLocaleString()}
+                                        </p>
+                                        <p className="text-[10px] text-muted-foreground">
+                                            {inventoryStats?.summary?.pendingRentals || 0} rental(s) due
+                                        </p>
+                                    </div>
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-destructive/10">
+                                        <ArrowRightLeft className="h-4 w-4 text-destructive" />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="border shadow-sm">
+                            <CardContent className="p-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs text-muted-foreground">Rent Collected</p>
+                                        <p className="mt-1 text-xl font-bold text-chart-1">
+                                            ₹{(inventoryStats?.summary?.totalCollected || 0).toLocaleString()}
+                                        </p>
+                                        <p className="text-[10px] text-muted-foreground">
+                                            of ₹{(inventoryStats?.summary?.totalRent || 0).toLocaleString()} billed
+                                        </p>
+                                    </div>
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-chart-1/10">
+                                        <FileText className="h-4 w-4 text-chart-1" />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="border shadow-sm">
+                            <CardContent className="p-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs text-muted-foreground">Active Rentals</p>
+                                        <p className="mt-1 text-xl font-bold">
+                                            {inventoryStats?.summary?.activeRentals || 0}
+                                        </p>
+                                        <p className="text-[10px] text-muted-foreground">
+                                            {inventoryStats?.summary?.totalRentals || 0} total rental(s)
+                                        </p>
+                                    </div>
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-chart-2/10">
+                                        <Package className="h-4 w-4 text-chart-2" />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="border shadow-sm">
+                            <CardContent className="p-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-xs text-muted-foreground">Stock Value</p>
+                                        <p className="mt-1 text-xl font-bold">
+                                            ₹{(inventoryStats?.summary?.stockValue || 0).toLocaleString()}
+                                        </p>
+                                        <p className="text-[10px] text-muted-foreground">
+                                            {inventoryStats?.summary?.availableQuantity || 0} / {inventoryStats?.summary?.totalQuantity || 0} units available
+                                        </p>
+                                    </div>
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-chart-3/10">
+                                        <Package className="h-4 w-4 text-chart-3" />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </>
+                )}
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">

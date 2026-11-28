@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Download, Loader2, TrendingUp, Home, Building2 } from 'lucide-react';
+import { Download, Loader2, TrendingUp, Home, Building2, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -31,7 +31,8 @@ export default function ReceivablesReportPage() {
             if (endDate) params.endDate = endDate;
             if (statusFilter) params.status = statusFilter;
             const result = await getReceivablesReport(params);
-            setData(result);
+            // API responds with { status, data } - unwrap payload
+            setData(result?.data || result);
         } catch (error) {
             toast.error('Failed to load report');
         } finally {
@@ -65,6 +66,7 @@ export default function ReceivablesReportPage() {
     const summary = data?.summary;
     const collectionDues = data?.collectionDues || [];
     const rentDues = data?.rentDues || [];
+    const inventoryRentals = data?.inventoryRentals || [];
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 pt-8 md:p-8 bg-muted/40 min-h-[calc(100vh-4rem)]">
@@ -114,7 +116,7 @@ export default function ReceivablesReportPage() {
             </Card>
 
             {/* Summary Cards */}
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Card className="bg-card shadow-sm">
                     <CardContent className="p-4">
                         <div className="flex items-center gap-3">
@@ -139,6 +141,20 @@ export default function ReceivablesReportPage() {
                                 <p className="text-xs text-muted-foreground">Rent Dues</p>
                                 <p className="text-xl font-bold text-chart-2">₹{(summary?.rentDues?.pendingAmount || 0).toLocaleString()}</p>
                                 <p className="text-[10px] text-muted-foreground">{summary?.rentDues?.count || 0} pending</p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card className="bg-card shadow-sm">
+                    <CardContent className="p-4">
+                        <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-3/10">
+                                <Package className="h-5 w-5 text-chart-3" />
+                            </div>
+                            <div>
+                                <p className="text-xs text-muted-foreground">Inventory Rent</p>
+                                <p className="text-xl font-bold text-chart-3">₹{(summary?.inventoryRentals?.pendingAmount || 0).toLocaleString()}</p>
+                                <p className="text-[10px] text-muted-foreground">{summary?.inventoryRentals?.count || 0} rental(s)</p>
                             </div>
                         </div>
                     </CardContent>
@@ -262,6 +278,63 @@ export default function ReceivablesReportPage() {
                                             </TableCell>
                                             <TableCell className="text-center">
                                                 <Badge variant={d.status === 'PARTIAL' ? 'secondary' : 'outline'} className="text-[10px]">{d.status}</Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+            {/* Inventory Rentals Table */}
+            <Card className="border bg-card shadow-sm">
+                <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/40 p-4">
+                    <div>
+                        <CardTitle className="text-base font-semibold">Inventory Rentals</CardTitle>
+                        <CardDescription className="mt-1 text-xs">{inventoryRentals.length} record(s)</CardDescription>
+                    </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader className="bg-muted/40">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="font-semibold text-xs uppercase tracking-wider">Customer</TableHead>
+                                    <TableHead className="font-semibold text-xs uppercase tracking-wider">Items</TableHead>
+                                    <TableHead className="font-semibold text-xs uppercase tracking-wider">Issued</TableHead>
+                                    <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Amount</TableHead>
+                                    <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Paid</TableHead>
+                                    <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Pending</TableHead>
+                                    <TableHead className="text-center font-semibold text-xs uppercase tracking-wider">Status</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={7} className="h-24 text-center">
+                                            <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
+                                        </TableCell>
+                                    </TableRow>
+                                ) : inventoryRentals.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                                            No inventory rentals found.
+                                        </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    inventoryRentals.map((r: any) => (
+                                        <TableRow key={r._id} className="hover:bg-muted/50">
+                                            <TableCell className="font-medium text-sm">{r.customerName || 'N/A'}</TableCell>
+                                            <TableCell className="text-sm">{(r.items || []).map((i: any) => i.itemId?.name || 'Item').join(', ')}</TableCell>
+                                            <TableCell className="text-sm">{r.issuedDate ? new Date(r.issuedDate).toLocaleDateString() : '-'}</TableCell>
+                                            <TableCell className="text-right font-mono text-sm">₹{(r.totalRentAmount || 0).toLocaleString()}</TableCell>
+                                            <TableCell className="text-right font-mono text-sm text-chart-1">₹{(r.paidAmount || 0).toLocaleString()}</TableCell>
+                                            <TableCell className="text-right font-mono text-sm text-destructive font-bold">
+                                                ₹{((r.totalRentAmount || 0) - (r.paidAmount || 0)).toLocaleString()}
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <Badge variant={r.status === 'ACTIVE' ? 'secondary' : 'outline'} className="text-[10px]">{r.status}</Badge>
                                             </TableCell>
                                         </TableRow>
                                     ))

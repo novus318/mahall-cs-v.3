@@ -307,11 +307,11 @@ export default function ContractsPage() {
                                     <FormField control={tenantForm.control} name="adhaar" render={({ field }) => (
                                         <FormItem><FormLabel className="text-xs">Aadhaar No.</FormLabel><FormControl><Input className="h-8 text-xs" {...field} /></FormControl><FormMessage /></FormItem>
                                     )} />
+                                     <FormField control={tenantForm.control} name="place" render={({ field }) => (
+                                        <FormItem><FormLabel className="text-xs">Address/Place</FormLabel><FormControl><Input className="h-8 text-xs" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
                                     <FormField control={tenantForm.control} name="shopName" render={({ field }) => (
                                         <FormItem><FormLabel className="text-xs">Shop Name (Optional)</FormLabel><FormControl><Input className="h-8 text-xs" {...field} /></FormControl><FormMessage /></FormItem>
-                                    )} />
-                                    <FormField control={tenantForm.control} name="place" render={({ field }) => (
-                                        <FormItem><FormLabel className="text-xs">Address/Place</FormLabel><FormControl><Input className="h-8 text-xs" {...field} /></FormControl><FormMessage /></FormItem>
                                     )} />
                                 </form>
                             </Form>

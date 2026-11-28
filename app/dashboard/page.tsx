@@ -6,7 +6,7 @@ import { OverviewChart } from '@/components/dashboard/OverviewChart';
 import { RecentTransactions } from '@/components/dashboard/RecentTransactions';
 import { FinancialOverviewCard } from '@/components/dashboard/FinancialOverviewCard';
 import { FinancialBreakdownChart } from '@/components/dashboard/FinancialBreakdownChart';
-import { Users, Home, Wallet, Building2, UserCircle, FileText, CircleDollarSign, HandCoins, RefreshCw } from "lucide-react";
+import { Users, Home, Wallet, Building2, UserCircle, FileText, CircleDollarSign, HandCoins, RefreshCw, Package } from "lucide-react";
 import api from '@/lib/axios';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -90,6 +90,14 @@ export default function DashboardPage() {
       count: receivables.rentDues?.count || 0,
       href: "/dashboard/contracts",
       icon: <Building2 className="h-4 w-4 text-chart-2" />
+    },
+    {
+      label: "Inventory Rent",
+      pending: receivables.inventoryRent?.pending || 0,
+      completed: receivables.inventoryRent?.collected || 0,
+      count: receivables.inventoryRent?.count || 0,
+      href: "/dashboard/inventory?tab=rentals",
+      icon: <Package className="h-4 w-4 text-chart-4" />
     }
   ];
 
@@ -131,7 +139,8 @@ export default function DashboardPage() {
   const receivablesBreakdown = [
     { name: "House Dues", value: receivables.houseDues?.pending || 0, color: "var(--color-chart-1)" },
     { name: "Member Dues", value: receivables.memberDues?.pending || 0, color: "var(--color-chart-3)" },
-    { name: "Rent Dues", value: receivables.rentDues?.pending || 0, color: "var(--color-chart-2)" }
+    { name: "Rent Dues", value: receivables.rentDues?.pending || 0, color: "var(--color-chart-2)" },
+    { name: "Inventory Rent", value: receivables.inventoryRent?.pending || 0, color: "var(--color-chart-4)" }
   ].filter(item => item.value > 0);
 
   const payablesBreakdown = [
