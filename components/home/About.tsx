@@ -102,7 +102,7 @@ export default function About() {
 <div ref={imageRef} className="relative max-w-lg mx-auto lg:mx-0">
               <div className="relative rounded-2xl overflow-hidden shadow-soft-lg">
                 <img
-                  src="/about-mosque.jpg"
+                  src="/mosque2.jpeg"
                   alt="Community prayer"
                   className="w-full h-[320px] sm:h-[400px] md:h-[500px] object-cover"
                 />
@@ -129,7 +129,7 @@ export default function About() {
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
               <p>
                 VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE is a registered entity located in the
-                Payyanur Taluk of Kannur District, Kerala. We are committed to providing
+                Thrikkaripur of Kasargod District, Kerala. We are committed to providing
                 religious, educational, and social services to our community.
               </p>
               <p>

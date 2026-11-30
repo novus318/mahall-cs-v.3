@@ -29,11 +29,11 @@ export default function Page() {
     <div className="grid min-h-svh w-full bg-background lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex">
         <img
-          src="/mousque.jpg"
+          src="/mosque.jpg"
           alt=""
-          className="absolute inset-0 h-full w-full object-cover opacity-30"
+          className="absolute inset-0 h-full w-full object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/95 via-primary/85 to-primary" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/25 via-primary/15 to-primary" />
         <div className="absolute inset-0 pattern-dots text-primary-foreground opacity-10" />
         <div
           className="absolute bottom-1/3 right-16 h-24 w-24 rotate-12 border border-primary-foreground/20 animate-rotate-slow opacity-40"
@@ -70,7 +70,7 @@ export default function Page() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-4 py-2 text-sm backdrop-blur-sm">
               <MapPin className="h-4 w-4 text-accent" />
-              Payyanur, Kannur, Kerala
+              Vellap, Thrikkaripur, kerala
             </div>
             <p className="text-xs text-primary-foreground/60">
               © {new Date().getFullYear()} VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE. All rights

@@ -87,7 +87,7 @@ export default function Hero() {
         >
             <div className="hero-bg absolute inset-0 z-0">
                 <img
-                    src="/mousque.jpg"
+                    src="/mosque.jpg"
                     alt="Beautiful Mosque"
                     className="w-full h-full object-cover"
                 />
@@ -112,7 +112,7 @@ export default function Hero() {
                         ref={titleRef}
                         className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight perspective-1000"
                     >
-                        <span className="block">{splitText("THAYINERI")}</span>
+                        <span className="block">{splitText("VELLAP")}</span>
                         <span className="block text-white/75 mt-2">{splitText("MUSLIM JAMA-ATH")}</span>
                         <span className="block text-xl sm:text-2xl md:text-3xl lg:text-4xl mt-3 font-normal tracking-widest text-white/60">{splitText("COMMITTEE")}</span>
                     </h1>
@@ -137,7 +137,7 @@ export default function Hero() {
 
                     <div className="mt-10 inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-5 py-2.5 rounded-full border border-white/20">
                         <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                        <span className="text-white/90 text-sm">Payyanur, Kannur, Kerala</span>
+                        <span className="text-white/90 text-sm">Vellap, Thrikkaripur, kerala</span>
                     </div>
                 </div>
             </div>

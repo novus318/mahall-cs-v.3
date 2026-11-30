@@ -44,7 +44,7 @@ export default function ContactPage() {
                     <h3 className="font-semibold text-foreground mb-1">Address</h3>
                     <p className="text-muted-foreground">
                       VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE<br />
-                      Thayineri, Payyanur<br />
+                      VELLAP, Payyanur<br />
                       Kannur District, Kerala - 670307
                     </p>
                   </div>

@@ -6,7 +6,7 @@ import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
   title: "About Us | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
-  description: "Learn more about VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE, serving the community with faith and unity in Payyanur, Kannur, Kerala.",
+  description: "Learn more about VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE, serving the community with faith and unity in Vellap, Thrikkaripur, kerala.",
 };
 
 export default function AboutPage() {
@@ -35,7 +35,7 @@ export default function AboutPage() {
                 <p>
                   VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE is a registered social and religious organization 
                   operating under the auspices of VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE Education Society, located in the 
-                  Payyanur Taluk of Kannur District, Kerala.
+                  Thrikkaripur of Kasargod District, Kerala.
                 </p>
                 <p>
                   Established with a vision to serve the community and promote Islamic values, education, 
@@ -57,7 +57,7 @@ export default function AboutPage() {
                   <MapPin className="w-5 h-5 text-primary mt-1" />
                   <div>
                     <p className="font-medium text-foreground">Location</p>
-                    <p className="text-muted-foreground">Thayineri, Payyanur Taluk, Kannur District, Kerala</p>
+                    <p className="text-muted-foreground">Vellap, Thrikkaripur, kerala</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">

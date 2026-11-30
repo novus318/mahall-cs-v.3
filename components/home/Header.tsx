@@ -54,7 +54,7 @@ export default function Header() {
         <div className="flex items-center justify-between h-16 lg:h-20">
           <Link href="/" className="flex items-center gap-3" onClick={() => setIsOpen(false)}>
             <img
-              src="/logo.png"
+              src="/logo-black.png"
               alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
               className="h-11 w-auto lg:h-12"
             />

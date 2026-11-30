@@ -9,18 +9,18 @@ export default function Footer() {
           <div>
             <Link href="/" className="flex items-center gap-3 mb-4">
               <img
-                src="/logo.png"
+                src="/logo-black.png"
                 alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
                 className="h-12 w-auto"
               />
               <div className="pt-1">
-                <p className="font-semibold leading-tight text-foreground">VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE</p>
+                <p className="font-semibold leading-tight text-foreground">VELLAP KHADIMUL ISLAM</p>
                 <p className="text-xs text-muted-foreground">JAMA-ATH COMMITTEE</p>
               </div>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed">
               VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE - Serving the community with faith and unity
-              in Payyanur, Kannur, Kerala since 1998.
+              in Vellap, Thrikkaripur, kerala since 1998.
             </p>
           </div>
 
@@ -48,7 +48,7 @@ export default function Footer() {
             <ul className="space-y-3">
               <li className="flex items-center gap-2 text-muted-foreground text-sm">
                 <MapPin className="w-4 h-4 text-primary" />
-                Thayineri, Payyanur, Kannur
+                VELLAP, Thrikkaripur, kerala
               </li>
               <li className="flex items-center gap-2 text-muted-foreground text-sm">
                 <Phone className="w-4 h-4 text-primary" />
