@@ -45,7 +45,7 @@ export default function Page() {
           <div className="flex items-center gap-3">
          <img
               src="/logo-white.png"
-              alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
+              alt="VELLAP KHADIMUL ISLAM JAMA-ATH"
               className="h-12 w-auto xl:h-14"
             />
             <div className="pt-2">
@@ -73,7 +73,7 @@ export default function Page() {
               Vellap, Thrikkaripur, kerala
             </div>
             <p className="text-xs text-primary-foreground/60">
-              © {new Date().getFullYear()} VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE. All rights
+              © {new Date().getFullYear()} VELLAP KHADIMUL ISLAM JAMA-ATH. All rights
               reserved.
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function Page() {
         <header className="flex items-center gap-3 border-b border-border px-3 py-2 lg:hidden">
          <img
               src="/logo.png"
-              alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
+              alt="VELLAP KHADIMUL ISLAM JAMA-ATH"
               className="h-12 w-auto xl:h-14"
             />
            <div className="pt-2">

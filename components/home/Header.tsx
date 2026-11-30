@@ -55,7 +55,7 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-3" onClick={() => setIsOpen(false)}>
             <img
               src="/logo-black.png"
-              alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
+              alt="VELLAP KHADIMUL ISLAM JAMA-ATH"
               className="h-11 w-auto lg:h-12"
             />
             <div className="pt-1">
@@ -127,7 +127,7 @@ export default function Header() {
                 </Button>
               </Link>
               <p className="mt-6 text-center text-xs text-muted-foreground">
-                VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE
+                VELLAP KHADIMUL ISLAM JAMA-ATH
               </p>
             </div>
           </nav>

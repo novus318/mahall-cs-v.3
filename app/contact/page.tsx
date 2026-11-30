@@ -9,8 +9,8 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
-  title: "Contact Us | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
-  description: "Get in touch with VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE for any inquiries or assistance.",
+  title: "Contact Us | VELLAP KHADIMUL ISLAM JAMA-ATH",
+  description: "Get in touch with VELLAP KHADIMUL ISLAM JAMA-ATH for any inquiries or assistance.",
 };
 
 export default function ContactPage() {
@@ -43,7 +43,7 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">Address</h3>
                     <p className="text-muted-foreground">
-                      VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE<br />
+                      VELLAP KHADIMUL ISLAM JAMA-ATH<br />
                       VELLAP, Payyanur<br />
                       Kannur District, Kerala - 670307
                     </p>

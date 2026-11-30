@@ -5,8 +5,8 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
-  description: "Terms and Conditions governing the use of VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE website and services.",
+  title: "Terms and Conditions | VELLAP KHADIMUL ISLAM JAMA-ATH",
+  description: "Terms and Conditions governing the use of VELLAP KHADIMUL ISLAM JAMA-ATH website and services.",
 };
 
 export default function TermsPage() {
@@ -93,7 +93,7 @@ export default function TermsPage() {
               <h2 className="text-2xl font-bold text-foreground mb-4">4. Intellectual Property</h2>
               <p className="text-muted-foreground leading-relaxed">
                 All content on this website, including text, graphics, logos, images, and software, is
-                the property of VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE or its content suppliers and is
+                the property of VELLAP KHADIMUL ISLAM JAMA-ATH or its content suppliers and is
                 protected by intellectual property laws. You may not reproduce, distribute, or modify
                 any content without our prior written consent.
               </p>
@@ -123,7 +123,7 @@ export default function TermsPage() {
             <section className="mb-8">
               <h2 className="text-2xl font-bold text-foreground mb-4">7. Limitation of Liability</h2>
               <p className="text-muted-foreground leading-relaxed">
-                VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE shall not be liable for any indirect, incidental,
+                VELLAP KHADIMUL ISLAM JAMA-ATH shall not be liable for any indirect, incidental,
                 special, consequential, or punitive damages, or any loss of profits or revenues, whether
                 incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible
                 losses resulting from your use of this website.
@@ -148,7 +148,7 @@ export default function TermsPage() {
                 If you have any questions about these Terms and Conditions, please contact us at:
               </p>
               <div className="mt-4 p-4 bg-muted rounded-lg">
-                <p className="text-foreground font-medium">VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE</p>
+                <p className="text-foreground font-medium">VELLAP KHADIMUL ISLAM JAMA-ATH</p>
                 <p className="text-muted-foreground">Email: vellapmahallu@gmail.com</p>
                 <p className="text-muted-foreground">Phone: +91 9567234112</p>
               </div>

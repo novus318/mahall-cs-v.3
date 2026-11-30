@@ -10,7 +10,7 @@ export default function Footer() {
             <Link href="/" className="flex items-center gap-3 mb-4">
               <img
                 src="/logo-black.png"
-                alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
+                alt="VELLAP KHADIMUL ISLAM JAMA-ATH"
                 className="h-12 w-auto"
               />
               <div className="pt-1">
@@ -19,7 +19,7 @@ export default function Footer() {
               </div>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE - Serving the community with faith and unity
+              VELLAP KHADIMUL ISLAM JAMA-ATH - Serving the community with faith and unity
               in Vellap, Thrikkaripur, kerala since 1998.
             </p>
           </div>
@@ -64,7 +64,7 @@ export default function Footer() {
 
         <div className="border-t border-border mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE. All rights reserved.
+            © {new Date().getFullYear()} VELLAP KHADIMUL ISLAM JAMA-ATH. All rights reserved.
           </p>
         </div>
       </div>

@@ -5,7 +5,7 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
-  title: "Refund & Cancellation Policy | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
+  title: "Refund & Cancellation Policy | VELLAP KHADIMUL ISLAM JAMA-ATH",
   description: "Refund and Cancellation Policy for donations made through Paytm Payment Gateway.",
 };
 
@@ -59,7 +59,7 @@ export default function RefundPage() {
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <h3 className="font-semibold text-foreground">General Policy</h3>
                 <ul className="list-disc pl-6 space-y-2">
-                  <li>All donations made to VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE are generally <strong>non-refundable</strong></li>
+                  <li>All donations made to VELLAP KHADIMUL ISLAM JAMA-ATH are generally <strong>non-refundable</strong></li>
                   <li>Donations are considered as voluntary contributions to our community welfare activities</li>
                   <li>Once a donation is successfully processed, it becomes part of our general fund</li>
                 </ul>
@@ -176,7 +176,7 @@ export default function RefundPage() {
                 For any questions regarding this Refund and Cancellation Policy, please contact us:
               </p>
               <div className="mt-4 p-4 bg-muted rounded-lg">
-                <p className="text-foreground font-medium">VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE</p>
+                <p className="text-foreground font-medium">VELLAP KHADIMUL ISLAM JAMA-ATH</p>
                 <p className="text-muted-foreground">Email: vellapmahallu@gmail.com</p>
                 <p className="text-muted-foreground">Phone: +91 9567234112</p>
               </div>

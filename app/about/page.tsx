@@ -5,8 +5,8 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
-  title: "About Us | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
-  description: "Learn more about VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE, serving the community with faith and unity in Vellap, Thrikkaripur, kerala.",
+  title: "About Us | VELLAP KHADIMUL ISLAM JAMA-ATH",
+  description: "Learn more about VELLAP KHADIMUL ISLAM JAMA-ATH, serving the community with faith and unity in Vellap, Thrikkaripur, kerala.",
 };
 
 export default function AboutPage() {
@@ -33,8 +33,8 @@ export default function AboutPage() {
               <h2 className="text-2xl font-bold text-foreground mb-6">Our Story</h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE is a registered social and religious organization 
-                  operating under the auspices of VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE Education Society, located in the 
+                  VELLAP KHADIMUL ISLAM JAMA-ATH is a registered social and religious organization 
+                  operating under the auspices of VELLAP KHADIMUL ISLAM JAMA-ATH Education Society, located in the 
                   Thrikkaripur of Kasargod District, Kerala.
                 </p>
                 <p>
@@ -91,7 +91,7 @@ export default function AboutPage() {
               <div className="bg-muted rounded-xl p-6">
                 <h3 className="font-semibold text-foreground mb-2">Education</h3>
                 <p className="text-muted-foreground text-sm">
-                  Promoting Islamic and secular education through coordination with VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE 
+                  Promoting Islamic and secular education through coordination with VELLAP KHADIMUL ISLAM JAMA-ATH 
                   Education Society and other institutions.
                 </p>
               </div>
