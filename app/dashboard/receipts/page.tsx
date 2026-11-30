@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { isLockedCategory, LOCKED_CATEGORY_MESSAGE } from '@/lib/locked-categories';
 
 export default function ReceiptsPage() {
     const router = useRouter();
@@ -233,7 +234,9 @@ export default function ReceiptsPage() {
                                     ) : receipts.length === 0 ? (
                                         <TableRow><TableCell colSpan={7} className="h-24 text-center text-muted-foreground">No receipts found.</TableCell></TableRow>
                                     ) : (
-                                        receipts.map((receipt) => (
+                                        receipts.map((receipt) => {
+                                            const isLocked = isLockedCategory(receipt.category?.name);
+                                            return (
                                             <TableRow
                                                 key={receipt._id}
                                                 className="cursor-pointer hover:bg-muted/50"
@@ -258,13 +261,21 @@ export default function ReceiptsPage() {
                                                         <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-chart-4/10 hover:text-chart-4" onClick={() => handleThermalPrint(receipt)} title="Print via Bluetooth">
                                                             <Printer className="h-3.5 w-3.5" />
                                                         </Button>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-chart-2/10 hover:text-chart-2" onClick={() => router.push(`/dashboard/receipts/edit/${receipt._id}`)}>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-8 w-8 text-muted-foreground hover:bg-chart-2/10 hover:text-chart-2"
+                                                            onClick={() => router.push(`/dashboard/receipts/edit/${receipt._id}`)}
+                                                            disabled={isLocked}
+                                                            title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Edit'}
+                                                        >
                                                             <Pencil className="h-3.5 w-3.5" />
                                                         </Button>
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
-                                        ))
+                                            );
+                                        })
                                     )}
                                 </TableBody>
                             </Table>
@@ -305,7 +316,9 @@ export default function ReceiptsPage() {
                                             </TableCell>
                                         </TableRow>
                                     ) : (
-                                        categories.map((cat) => (
+                                        categories.map((cat) => {
+                                            const isLocked = isLockedCategory(cat.name);
+                                            return (
                                             <TableRow key={cat._id} className="hover:bg-muted/50">
                                                 <TableCell>
                                                     <div className="flex items-center gap-2">
@@ -313,22 +326,24 @@ export default function ReceiptsPage() {
                                                             <Tag className="h-3.5 w-3.5" />
                                                         </div>
                                                         <span className="font-medium">{cat.name}</span>
+                                                        {isLocked && <Badge variant="outline" className="text-[10px] font-normal">System managed</Badge>}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="max-w-md truncate text-muted-foreground">{cat.description || '-'}</TableCell>
                                                 <TableCell className="text-right">
                                                     <div className="flex justify-end gap-1">
-                                                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 bg-chart-2/10 text-chart-2 hover:bg-chart-2/20 hover:text-chart-2" onClick={() => handleOpenCatDialog(cat)}>
+                                                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 bg-chart-2/10 text-chart-2 hover:bg-chart-2/20 hover:text-chart-2" onClick={() => handleOpenCatDialog(cat)} disabled={isLocked} title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Edit'}>
                                                             <Pencil className="h-3.5 w-3.5" />
                                                             <span className="sr-only">Edit</span>
                                                         </Button>
-                                                        <Button variant="ghost" size="sm" className="h-8 bg-destructive/10 px-2 text-destructive hover:bg-destructive/20 hover:text-destructive" onClick={() => handleDeleteCategory(cat._id)}>
+                                                        <Button variant="ghost" size="sm" className="h-8 bg-destructive/10 px-2 text-destructive hover:bg-destructive/20 hover:text-destructive" onClick={() => handleDeleteCategory(cat._id)} disabled={isLocked} title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Remove'}>
                                                             Remove
                                                         </Button>
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
-                                        ))
+                                            );
+                                        })
                                     )}
                                 </TableBody>
                             </Table>

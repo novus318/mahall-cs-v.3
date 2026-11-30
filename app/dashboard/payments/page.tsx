@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Search, Loader2, Printer, Pencil, Tag, FileSpreadsheet } from 'lucide-react';
+import { Plus, Search, Loader2, Printer, Pencil, Tag, FileSpreadsheet, Trash2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
 import api from '@/lib/axios';
@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { isLockedCategory, LOCKED_CATEGORY_MESSAGE } from '@/lib/locked-categories';
 
 export default function PaymentsPage() {
     const router = useRouter();
@@ -155,6 +156,17 @@ export default function PaymentsPage() {
         }
     };
 
+    const handleDeletePayment = async (payment: any) => {
+        if (!confirm(`Delete payment ${payment.receiptNo}? This reverses the transaction.`)) return;
+        try {
+            await api.delete(`/payments/${payment._id}`);
+            toast.success("Payment deleted successfully");
+            fetchPayments();
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to delete payment");
+        }
+    };
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 pt-8 md:p-8 bg-muted/40 min-h-[calc(100vh-4rem)]">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -231,7 +243,7 @@ export default function PaymentsPage() {
                                         <TableHead className="w-[150px] font-semibold text-xs uppercase tracking-wider">Account</TableHead>
                                         <TableHead className="text-right w-[130px] font-semibold text-xs uppercase tracking-wider">Amount</TableHead>
                                         <TableHead className="text-center w-[120px] font-semibold text-xs uppercase tracking-wider">Status</TableHead>
-                                        <TableHead className="text-right w-[100px] font-semibold text-xs uppercase tracking-wider">Action</TableHead>
+                                        <TableHead className="text-right w-[130px] font-semibold text-xs uppercase tracking-wider">Action</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -240,7 +252,9 @@ export default function PaymentsPage() {
                                     ) : payments.length === 0 ? (
                                         <TableRow><TableCell colSpan={8} className="h-24 text-center text-muted-foreground">No payments found.</TableCell></TableRow>
                                     ) : (
-                                        payments.map((payment) => (
+                                        payments.map((payment) => {
+                                            const isLocked = isLockedCategory(payment.category?.name);
+                                            return (
                                             <TableRow key={payment._id} className="hover:bg-muted/50 cursor-pointer" onClick={() => router.push(`/dashboard/payments/${payment._id}`)}>
                                                 <TableCell className="font-mono text-xs text-muted-foreground">{payment.receiptNo}</TableCell>
                                                 <TableCell className="align-middle">
@@ -282,16 +296,34 @@ export default function PaymentsPage() {
                                                 </TableCell>
                                                 <TableCell className="text-right">
                                                     <div className="flex justify-end gap-1">
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-chart-3/10 hover:text-chart-3" onClick={(e) => { e.stopPropagation(); window.open(`https://bk.vellapmahal.in/api/payments/${payment._id}/pdf`, '_blank'); }}>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-chart-3/10 hover:text-chart-3" onClick={(e) => { e.stopPropagation(); window.open(`https://bk.vellapmahal.in/api/payments/${payment._id}/pdf`, '_blank'); }} title="View PDF">
                                                             <Printer className="h-3.5 w-3.5" />
                                                         </Button>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-chart-2/10 hover:text-chart-2" onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/payments/edit/${payment._id}`); }}>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-8 w-8 text-muted-foreground hover:bg-chart-2/10 hover:text-chart-2"
+                                                            onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/payments/edit/${payment._id}`); }}
+                                                            disabled={isLocked}
+                                                            title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Edit'}
+                                                        >
                                                             <Pencil className="h-3.5 w-3.5" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                                            onClick={(e) => { e.stopPropagation(); handleDeletePayment(payment); }}
+                                                            disabled={isLocked || payment.status === 'DELETED'}
+                                                            title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Delete'}
+                                                        >
+                                                            <Trash2 className="h-3.5 w-3.5" />
                                                         </Button>
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
-                                        ))
+                                            );
+                                        })
                                     )}
                                 </TableBody>
                             </Table>
@@ -332,7 +364,9 @@ export default function PaymentsPage() {
                                             </TableCell>
                                         </TableRow>
                                     ) : (
-                                        categories.map((cat) => (
+                                        categories.map((cat) => {
+                                            const isLocked = isLockedCategory(cat.name);
+                                            return (
                                             <TableRow key={cat._id} className="hover:bg-muted/50">
                                                 <TableCell>
                                                     <div className="flex items-center gap-2">
@@ -340,22 +374,24 @@ export default function PaymentsPage() {
                                                             <Tag className="h-3.5 w-3.5" />
                                                         </div>
                                                         <span className="font-medium">{cat.name}</span>
+                                                        {isLocked && <Badge variant="outline" className="text-[10px] font-normal">System managed</Badge>}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="max-w-md truncate text-muted-foreground">{cat.description || '-'}</TableCell>
                                                 <TableCell className="text-right">
                                                     <div className="flex justify-end gap-1">
-                                                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 bg-chart-2/10 text-chart-2 hover:bg-chart-2/20 hover:text-chart-2" onClick={() => handleOpenCatDialog(cat)}>
+                                                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 bg-chart-2/10 text-chart-2 hover:bg-chart-2/20 hover:text-chart-2" onClick={() => handleOpenCatDialog(cat)} disabled={isLocked} title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Edit'}>
                                                             <Pencil className="h-3.5 w-3.5" />
                                                             <span className="sr-only">Edit</span>
                                                         </Button>
-                                                        <Button variant="ghost" size="sm" className="h-8 bg-destructive/10 px-2 text-destructive hover:bg-destructive/20 hover:text-destructive" onClick={() => handleDeleteCategory(cat._id)}>
+                                                        <Button variant="ghost" size="sm" className="h-8 bg-destructive/10 px-2 text-destructive hover:bg-destructive/20 hover:text-destructive" onClick={() => handleDeleteCategory(cat._id)} disabled={isLocked} title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Remove'}>
                                                             Remove
                                                         </Button>
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
-                                        ))
+                                            );
+                                        })
                                     )}
                                 </TableBody>
                             </Table>

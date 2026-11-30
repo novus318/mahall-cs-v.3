@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { isLockedCategory, LOCKED_CATEGORY_MESSAGE } from '@/lib/locked-categories';
 
 export default function PaymentDetailPage() {
     const router = useRouter();
@@ -38,6 +39,7 @@ export default function PaymentDetailPage() {
 
     const isCompleted = payment.status === 'COMPLETED';
     const isPending = payment.status === 'PENDING';
+    const isLocked = isLockedCategory(payment.category?.name);
 
     return (
         <div className="flex flex-col h-full w-full border-r bg-background print:border-0 print:max-w-none print:!h-auto print:!overflow-visible">
@@ -63,7 +65,14 @@ export default function PaymentDetailPage() {
                     >
                         {isCompleted ? "Completed" : isPending ? "Pending · On Credit" : "Deleted"}
                     </Badge>
-                    <Button variant="outline" size="sm" className="h-8 text-xs flex-1 sm:flex-none" onClick={() => router.push(`/dashboard/payments/edit/${payment._id}`)}>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 text-xs flex-1 sm:flex-none"
+                        onClick={() => router.push(`/dashboard/payments/edit/${payment._id}`)}
+                        disabled={isLocked}
+                        title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Edit'}
+                    >
                         <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
                     </Button>
                     <Button variant="outline" size="sm" className="h-8 text-xs flex-1 sm:flex-none" onClick={() => window.open(`/api/payments/${payment._id}/pdf`, '_blank')}>

@@ -21,6 +21,7 @@ import { AlertDialog,AlertDialogDescription, AlertDialogAction, AlertDialogCance
 import { CheckCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { isLockedCategory, LOCKED_CATEGORY_MESSAGE } from '@/lib/locked-categories';
 
 const underlineInput = "h-auto rounded-none border-0 border-b-2 border-input bg-transparent px-0 py-3 text-base shadow-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-0 md:text-base";
 
@@ -29,6 +30,7 @@ export default function EditPaymentPage() {
     const params = useParams();
     const [loading, setLoading] = useState(false);
     const [dataLoading, setDataLoading] = useState(true);
+    const [isLocked, setIsLocked] = useState(false);
 
     const [accounts, setAccounts] = useState<any[]>([]);
     const [categories, setCategories] = useState<any[]>([]);
@@ -78,6 +80,15 @@ export default function EditPaymentPage() {
 
                 // Pre-fill Form
                 const payment = payRes.data.data;
+
+                // Security deposit refunds are system generated and cannot be edited
+                if (isLockedCategory(payment.category?.name)) {
+                    setIsLocked(true);
+                    toast.error(LOCKED_CATEGORY_MESSAGE);
+                    router.push('/dashboard/payments');
+                    return;
+                }
+
                 const voucherDate = new Date(payment.date);
                 setDate(voucherDate);
                 setAccountId(payment.account?._id || payment.account || '');
@@ -270,6 +281,18 @@ export default function EditPaymentPage() {
         );
     }
 
+    if (isLocked) {
+        return (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+                <p className="text-sm font-medium text-destructive">Editing is disabled</p>
+                <p className="text-sm text-muted-foreground">{LOCKED_CATEGORY_MESSAGE}</p>
+                <Button variant="outline" size="sm" onClick={() => router.push('/dashboard/payments')}>
+                    Back to Payments
+                </Button>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 pt-8 md:p-8 bg-muted/40 min-h-[calc(100vh-4rem)] max-w-5xl  w-full">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -309,7 +332,7 @@ export default function EditPaymentPage() {
             {/* Action Buttons for Pending/Completed Payments - Hide for DELETED */}
             {paymentStatus !== 'DELETED' && (
                 <div className="flex flex-wrap gap-2">
-                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => setIsDeleteDialogOpen(true)} disabled={actionLoading}>
+                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => setIsDeleteDialogOpen(true)} disabled={actionLoading || isLocked} title={isLocked ? LOCKED_CATEGORY_MESSAGE : 'Delete'}>
                         <Trash2 className="h-4 w-4 mr-1" /> Delete
                     </Button>
                 </div>
