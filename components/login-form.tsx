@@ -154,7 +154,7 @@ export function LoginForm({
       </form>
 
       <div className="mt-8 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-        THAYINERI MUSLIM JAMA-ATH COMMITTEE · Mahall Management System
+        VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE · Mahall Management System
       </div>
     </div>
   )

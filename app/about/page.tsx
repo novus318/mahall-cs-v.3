@@ -5,8 +5,8 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
-  title: "About Us | Thayineri Muslim Jama-ath Committee",
-  description: "Learn more about Thayineri Muslim Jama-ath Committee, serving the community with faith and unity in Payyanur, Kannur, Kerala.",
+  title: "About Us | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
+  description: "Learn more about VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE, serving the community with faith and unity in Payyanur, Kannur, Kerala.",
 };
 
 export default function AboutPage() {
@@ -33,8 +33,8 @@ export default function AboutPage() {
               <h2 className="text-2xl font-bold text-foreground mb-6">Our Story</h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  Thayineri Muslim Jama-ath Committee is a registered social and religious organization 
-                  operating under the auspices of Thayineri Muslim Education Society, located in the 
+                  VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE is a registered social and religious organization 
+                  operating under the auspices of VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE Education Society, located in the 
                   Payyanur Taluk of Kannur District, Kerala.
                 </p>
                 <p>
@@ -91,7 +91,7 @@ export default function AboutPage() {
               <div className="bg-muted rounded-xl p-6">
                 <h3 className="font-semibold text-foreground mb-2">Education</h3>
                 <p className="text-muted-foreground text-sm">
-                  Promoting Islamic and secular education through coordination with Thayineri Muslim 
+                  Promoting Islamic and secular education through coordination with VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE 
                   Education Society and other institutions.
                 </p>
               </div>

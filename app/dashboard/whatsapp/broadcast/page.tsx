@@ -293,7 +293,7 @@ export default function BroadcastPage() {
                             <div className="space-y-1">
                                 <Label>Message</Label>
                                 <Textarea rows={6} value={message} onChange={e => setMessage(e.target.value)}
-                                    placeholder={'Salam {{name}}, please clear your dues. - TMJ'} />
+                                    placeholder={'Salam {{name}}, please clear your dues. - VKJ'} />
                                 <p className="text-xs text-muted-foreground">Placeholders: {"{{name}}"}, {"{{phone}}"}, {"{{type}}"} (auto-filled per recipient).</p>
                             </div>
                         ) : (

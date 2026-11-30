@@ -5,8 +5,8 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Thayineri Muslim Jama-ath Committee",
-  description: "Privacy Policy for Thayineri Muslim Jama-ath Committee - How we collect, use, and protect your information.",
+  title: "Privacy Policy | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
+  description: "Privacy Policy for VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE - How we collect, use, and protect your information.",
 };
 
 export default function PrivacyPage() {
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
                 1. Introduction
               </h2>
               <p className="text-muted-foreground leading-relaxed">
-                Thayineri Muslim Jama-ath Committee (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is committed to protecting your privacy.
+                VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is committed to protecting your privacy.
                 This Privacy Policy explains how we collect, use, disclose, and safeguard your information when
                 you visit our website or make donations through our online payment system.
               </p>
@@ -125,9 +125,9 @@ export default function PrivacyPage() {
                 If you have questions about this Privacy Policy or our data practices, please contact us at:
               </p>
               <div className="mt-4 p-4 bg-muted rounded-lg">
-                <p className="text-foreground font-medium">Thayineri Muslim Jama-ath Committee</p>
-                <p className="text-muted-foreground">Email: thayinerijamaath@gmail.com</p>
-                <p className="text-muted-foreground">Phone: +91 8129059992</p>
+                <p className="text-foreground font-medium">VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE</p>
+                <p className="text-muted-foreground">Email: vellapmahallu@gmail.com</p>
+                <p className="text-muted-foreground">Phone: +91 9567234112</p>
               </div>
             </section>
 

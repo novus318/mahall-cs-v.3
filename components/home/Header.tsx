@@ -55,12 +55,12 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-3" onClick={() => setIsOpen(false)}>
             <img
               src="/logo.png"
-              alt="Thayineri Muslim Jama-ath Committee"
+              alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
               className="h-11 w-auto lg:h-12"
             />
             <div className="pt-1">
               <p className="font-semibold leading-tight text-foreground text-sm sm:text-base">
-                THAYINERI MUSLIM
+                VELLAP KHADIMUL ISLAM
               </p>
               <p className="text-[10px] sm:text-xs text-muted-foreground tracking-wide">
                 JAMA-ATH COMMITTEE
@@ -127,7 +127,7 @@ export default function Header() {
                 </Button>
               </Link>
               <p className="mt-6 text-center text-xs text-muted-foreground">
-                THAYINERI MUSLIM JAMA-ATH COMMITTEE
+                VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE
               </p>
             </div>
           </nav>

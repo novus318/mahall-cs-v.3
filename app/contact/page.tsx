@@ -9,8 +9,8 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Thayineri Muslim Jama-ath Committee",
-  description: "Get in touch with Thayineri Muslim Jama-ath Committee for any inquiries or assistance.",
+  title: "Contact Us | VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE",
+  description: "Get in touch with VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE for any inquiries or assistance.",
 };
 
 export default function ContactPage() {
@@ -43,7 +43,7 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">Address</h3>
                     <p className="text-muted-foreground">
-                      Thayineri Muslim Jama-ath Committee<br />
+                      VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE<br />
                       Thayineri, Payyanur<br />
                       Kannur District, Kerala - 670307
                     </p>
@@ -58,7 +58,7 @@ export default function ContactPage() {
                     <h3 className="font-semibold text-foreground mb-1">Phone</h3>
                     <p className="text-muted-foreground">
                       <a href="tel:+919846676276" className="hover:text-primary transition-colors">
-                        +91 8129059992
+                        +91 9567234112
                       </a>
                       <br />
                       <a href="tel:+918129059992" className="hover:text-primary transition-colors">
@@ -75,8 +75,8 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">Email</h3>
                     <p className="text-muted-foreground">
-                      <a href="mailto:thayinerijamaath@gmail.com" className="hover:text-primary transition-colors">
-                        thayinerijamaath@gmail.com
+                      <a href="mailto:vellapmahallu@gmail.com" className="hover:text-primary transition-colors">
+                        vellapmahallu@gmail.com
                       </a>
                     </p>
                   </div>

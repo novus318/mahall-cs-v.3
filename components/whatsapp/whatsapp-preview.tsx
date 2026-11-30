@@ -24,9 +24,9 @@ export function WhatsAppPreview({ state, className }: PreviewProps) {
         <div className={cn('flex flex-col rounded-2xl border border-border bg-background', className)}>
             {/* Phone chrome */}
             <div className="flex items-center gap-2 rounded-t-2xl bg-primary/10 px-3 py-2.5">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-sm">TMJ</div>
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-sm">VKJ</div>
                 <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold leading-tight">Thayineri Muslim Jama-ath</p>
+                    <p className="truncate text-sm font-semibold leading-tight">VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEEh</p>
                     <p className="text-xs text-muted-foreground">online</p>
                 </div>
             </div>

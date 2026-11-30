@@ -45,11 +45,11 @@ export default function Page() {
           <div className="flex items-center gap-3">
          <img
               src="/logo-white.png"
-              alt="Thayineri Muslim Jama-ath Committee"
+              alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
               className="h-12 w-auto xl:h-14"
             />
             <div className="pt-2">
-              <p className="font-semibold leading-tight">THAYINERI MUSLIM</p>
+              <p className="font-semibold leading-tight">VELLAP KHADIMUL ISLAM</p>
               <p className="text-sm text-primary-foreground/70">JAMA-ATH COMMITTEE</p>
             </div>
           </div>
@@ -73,7 +73,7 @@ export default function Page() {
               Payyanur, Kannur, Kerala
             </div>
             <p className="text-xs text-primary-foreground/60">
-              © {new Date().getFullYear()} Thayineri Muslim Jama-ath Committee. All rights
+              © {new Date().getFullYear()} VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE. All rights
               reserved.
             </p>
           </div>
@@ -84,11 +84,11 @@ export default function Page() {
         <header className="flex items-center gap-3 border-b border-border px-3 py-2 lg:hidden">
          <img
               src="/logo.png"
-              alt="Thayineri Muslim Jama-ath Committee"
+              alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
               className="h-12 w-auto xl:h-14"
             />
            <div className="pt-2">
-              <p className="font-semibold leading-tight">THAYINERI MUSLIM</p>
+              <p className="font-semibold leading-tight">VELLAP KHADIMUL ISLAM</p>
               <p className="text-sm">JAMA-ATH COMMITTEE</p>
             </div>
         </header>

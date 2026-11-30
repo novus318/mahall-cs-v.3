@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TMJ Management System",
-  description: "TMJ Management System",
+  title: "VKJ Management System",
+  description: "VKJ Management System",
 };
 
 export default function RootLayout({

@@ -128,7 +128,7 @@ export default function About() {
 
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
               <p>
-                Thayineri Muslim Jama-ath Committee is a registered entity located in the
+                VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE is a registered entity located in the
                 Payyanur Taluk of Kannur District, Kerala. We are committed to providing
                 religious, educational, and social services to our community.
               </p>
@@ -139,7 +139,7 @@ export default function About() {
               </p>
               <p>
                 The committee is part of the local administration of mosques and community
-                affairs, working closely with the Thayineri Muslim Education Society to
+                affairs, working closely with the VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE Education Society to
                 provide comprehensive services to our community.
               </p>
             </div>

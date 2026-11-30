@@ -236,7 +236,7 @@ export function TemplateContentForm({ state, onChange, disabled }: ContentFormPr
                     rows={6}
                     maxLength={BODY_LIMIT}
                     disabled={disabled}
-                    placeholder={'Salam {{1}}, please clear your dues of {{2}} before {{3}}. Thanks — TMJ.'}
+                    placeholder={'Salam {{1}}, please clear your dues of {{2}} before {{3}}. Thanks — VKJ.'}
                     onChange={(e) => onChange({ body: e.target.value })}
                 />
                 <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-muted/40 p-1">

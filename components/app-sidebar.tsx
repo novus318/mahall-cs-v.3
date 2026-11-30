@@ -238,11 +238,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton size="lg" asChild>
               <a href="/dashboard" className="gap-3">
                 <div className="flex aspect-square size-9 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <img src="/logo-white.png" alt="TMJ" className="size-6 rounded" />
+                  <img src="/logo-white.png" alt="VKJ" className="size-6 rounded" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">Mahall Management</span>
-                  <span className="truncate text-xs text-sidebar-foreground/60">TMJ Committee</span>
+                  <span className="truncate text-xs text-sidebar-foreground/60">VKJ Committee</span>
                 </div>
               </a>
             </SidebarMenuButton>

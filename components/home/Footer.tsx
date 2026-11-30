@@ -10,16 +10,16 @@ export default function Footer() {
             <Link href="/" className="flex items-center gap-3 mb-4">
               <img
                 src="/logo.png"
-                alt="Thayineri Muslim Jama-ath Committee"
+                alt="VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE"
                 className="h-12 w-auto"
               />
               <div className="pt-1">
-                <p className="font-semibold leading-tight text-foreground">THAYINERI MUSLIM</p>
+                <p className="font-semibold leading-tight text-foreground">VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE</p>
                 <p className="text-xs text-muted-foreground">JAMA-ATH COMMITTEE</p>
               </div>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Thayineri Muslim Jama-ath Committee - Serving the community with faith and unity
+              VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE - Serving the community with faith and unity
               in Payyanur, Kannur, Kerala since 1998.
             </p>
           </div>
@@ -52,11 +52,11 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2 text-muted-foreground text-sm">
                 <Phone className="w-4 h-4 text-primary" />
-                +91 8129059992
+                +91 9567234112
               </li>
               <li className="flex items-center gap-2 text-muted-foreground text-sm">
                 <Mail className="w-4 h-4 text-primary" />
-                thayinerijamaath@gmail.com
+                vellapmahallu@gmail.com
               </li>
             </ul>
           </div>
@@ -64,7 +64,7 @@ export default function Footer() {
 
         <div className="border-t border-border mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} Thayineri Muslim Jama-ath Committee. All rights reserved.
+            © {new Date().getFullYear()} VELLAP KHADIMUL ISLAM JAMA-ATH COMMITTEE. All rights reserved.
           </p>
         </div>
       </div>
