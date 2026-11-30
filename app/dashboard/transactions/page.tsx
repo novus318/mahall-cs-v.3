@@ -270,6 +270,11 @@ export default function TransactionsPage() {
                                                         <ExternalLink className="h-3 w-3" /> {tx.receipt.receiptNo}
                                                     </a>
                                                 )}
+                                                {tx.rentReceipt && (
+                                                    <a href={`https://bk.vellapmahal.in/api/contracts/receipts/${tx.rentReceipt._id}/pdf`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 ml-2 text-primary hover:underline text-xs" onClick={(e) => e.stopPropagation()}>
+                                                        <ExternalLink className="h-3 w-3" /> {tx.rentReceipt.receiptNo}
+                                                    </a>
+                                                )}
                                                 {tx.collectionReceipt && (
                                                     <span className="inline-flex items-center gap-1 ml-2">
                                                         <span className="text-xs text-muted-foreground">{tx.collectionReceipt.receiptNo}</span>

@@ -240,7 +240,8 @@ function RentDuesTable() {
                                                         className="h-8 w-8"
                                                         onClick={() => {
                                                             const lastTx = due.transactions[due.transactions.length - 1];
-                                                            if (lastTx.receipt) window.open(`https://bk.vellapmahal.in/api/receipts/${lastTx.receipt}/pdf`, '_blank');
+                                                            if (lastTx.rentReceipt) window.open(`https://bk.vellapmahal.in/api/contracts/receipts/${lastTx.rentReceipt}/pdf`, '_blank');
+                                                            else if (lastTx.receipt) window.open(`https://bk.vellapmahal.in/api/receipts/${lastTx.receipt}/pdf`, '_blank');
                                                         }}
                                                         title="View Receipt"
                                                     >
@@ -269,15 +270,18 @@ function RentDuesTable() {
                                                                 {due.transactions?.map((tx: any, idx: number) => (
                                                                     <TableRow key={tx._id || idx} className="h-8 border-none hover:bg-muted/50">
                                                                         <TableCell className="py-1 text-xs">{new Date(tx.date).toLocaleDateString('en-GB')}</TableCell>
-                                                                        <TableCell className="py-1 text-xs font-mono text-muted-foreground">#{tx.receipt?.toString().slice(-6).toUpperCase() || '-'}</TableCell>
+                                                                        <TableCell className="py-1 text-xs font-mono text-muted-foreground">#{(tx.rentReceipt || tx.receipt)?.toString().slice(-6).toUpperCase() || '-'}</TableCell>
                                                                         <TableCell className="py-1 text-xs text-right font-mono font-medium">₹{tx.amount}</TableCell>
                                                                         <TableCell className="py-1 text-right">
-                                                                            {tx.receipt && (
+                                                                            {(tx.rentReceipt || tx.receipt) && (
                                                                                 <Button
                                                                                     variant="ghost"
                                                                                     size="icon"
                                                                                     className="h-6 w-6"
-                                                                                    onClick={() => window.open(`/api/receipts/${tx.receipt}/pdf`, '_blank')}
+                                                                                    onClick={() => window.open(
+                                                                                        tx.rentReceipt ? `https://bk.vellapmahal.in/api/contracts/receipts/${tx.rentReceipt}/pdf` : `https://bk.vellapmahal.in/api/receipts/${tx.receipt}/pdf`,
+                                                                                        '_blank'
+                                                                                    )}
                                                                                     title="View Receipt"
                                                                                 >
                                                                                     <ExternalLink className="h-3 w-3 text-muted-foreground" />

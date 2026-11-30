@@ -191,6 +191,7 @@ export default function PayRentPage() {
                                 <TableBody>
                                     {dues.map((due: any) => {
                                         const lastTx = due.transactions?.length > 0 ? due.transactions[due.transactions.length - 1] : null;
+                                        const rentReceiptId = lastTx?.rentReceipt || null;
                                         const receiptId = lastTx?.receipt || null;
 
                                         return (
@@ -207,9 +208,14 @@ export default function PayRentPage() {
                                                     )}>
                                                         {due.status}
                                                     </Badge>
-                                                    {receiptId && (
+                                                    {(rentReceiptId || receiptId) && (
                                                         <Button variant="ghost" size="icon" className="h-6 w-6 ml-1.5" title="View Receipt"
-                                                            onClick={() => window.open(`https://bk.vellapmahal.in/api/receipts/${receiptId}/pdf`, "_blank")}>
+                                                            onClick={() => window.open(
+                                                                rentReceiptId
+                                                                    ? `https://bk.vellapmahal.in/api/contracts/receipts/${rentReceiptId}/pdf`
+                                                                    : `https://bk.vellapmahal.in/api/receipts/${receiptId}/pdf`,
+                                                                "_blank"
+                                                            )}>
                                                             <ExternalLink className="h-3 w-3 text-muted-foreground" />
                                                         </Button>
                                                     )}

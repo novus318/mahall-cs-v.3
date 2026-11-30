@@ -44,7 +44,7 @@ type RentDue = {
     status: 'PENDING' | 'PARTIAL' | 'PAID';
     paymentDate?: string;
     notes?: string;
-    transactions?: { amount: number; date: string; notes?: string; receipt?: { _id: string; receiptNo: string } | null }[];
+    transactions?: { amount: number; date: string; notes?: string; rentReceipt?: { _id: string; receiptNo: string } | null; receipt?: { _id: string; receiptNo: string } | null }[];
 };
 
 type DepositTx = {
@@ -107,8 +107,13 @@ const RentRow = ({ rent, isActive, onCollect }: { rent: RentDue, isActive: boole
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <div className="font-mono font-bold text-chart-1">+₹{tx.amount}</div>
-                                            {tx.receipt && (
-                                                <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => window.open(`https://bk.vellapmahal.in/api/receipts/${tx.receipt!._id}/pdf`, '_blank')}>
+                                            {(tx.rentReceipt || tx.receipt) && (
+                                                <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => window.open(
+                                                    tx.rentReceipt
+                                                        ? `https://bk.vellapmahal.in/api/contracts/receipts/${tx.rentReceipt._id}/pdf`
+                                                        : `https://bk.vellapmahal.in/api/receipts/${tx.receipt!._id}/pdf`,
+                                                    '_blank'
+                                                )}>
                                                     <FileText className="h-3 w-3" />
                                                 </Button>
                                             )}
