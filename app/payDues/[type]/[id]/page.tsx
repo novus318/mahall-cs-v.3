@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { getPublicEntityDues, getPublicEntityDetails, createRazorpayOrder, API_URL } from "@/lib/api";
+import { getPublicEntityDues, getPublicEntityDetails, createRazorpayOrder } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, ExternalLink, ArrowLeft, Home, User, Building2, Phone, MapPin, Droplets, Briefcase, Cake, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -28,6 +29,13 @@ export default function PayDuesPage() {
     const [paymentAmount, setPaymentAmount] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const [processingDues, setProcessingDues] = useState<string[]>([]);
+    
+    // Multi-select state
+    const [selectedDues, setSelectedDues] = useState<Set<string>>(new Set());
+    const [showMultiPayDialog, setShowMultiPayDialog] = useState(false);
+    const [multiPayAmount, setMultiPayAmount] = useState(0);
+    const [multiPaySubmitting, setMultiPaySubmitting] = useState(false);
+    const [multiPayProgress, setMultiPayProgress] = useState<{ current: number; total: number; currentPeriod: string } | null>(null);
 
     useEffect(() => {
         if (!id) return;
@@ -130,7 +138,129 @@ export default function PayDuesPage() {
         }
     };
 
+    // Multi-pay functionality
+    const handleSelectAll = () => {
+        const payableDues = dues.filter(d => d.status !== "PAID" && d.status !== "REJECTED");
+        if (selectedDues.size === payableDues.length) {
+            setSelectedDues(new Set());
+        } else {
+            setSelectedDues(new Set(payableDues.map(d => d._id)));
+        }
+    };
+
+    const toggleSelect = (dueId: string) => {
+        setSelectedDues(prev => {
+            const next = new Set(prev);
+            if (next.has(dueId)) next.delete(dueId);
+            else next.add(dueId);
+            return next;
+        });
+    };
+
+    const openMultiPayDialog = () => {
+        if (selectedDues.size === 0) return;
+        const totalDue = Array.from(selectedDues).reduce((sum, dueId) => {
+            const due = dues.find(d => d._id === dueId);
+            return sum + (due ? due.amount - (due.paidAmount || 0) : 0);
+        }, 0);
+        setMultiPayAmount(totalDue);
+        setShowMultiPayDialog(true);
+    };
+
+    const handleMultiPay = async () => {
+        if (selectedDues.size === 0 || !entity) return;
+        setMultiPaySubmitting(true);
+        setShowMultiPayDialog(false);
+        
+        const selectedDuesArray = Array.from(selectedDues).map(dueId => dues.find(d => d._id === dueId)).filter(Boolean);
+        const totalSelected = selectedDuesArray.length;
+        let successCount = 0;
+
+        for (let i = 0; i < selectedDuesArray.length; i++) {
+            const due = selectedDuesArray[i];
+            if (!due) continue;
+
+            setMultiPayProgress({ current: i + 1, total: totalSelected, currentPeriod: due.period });
+            
+            try {
+                const contact = type === "hou"
+                    ? (entity.head?.whatsapp || entity.head?.mobile || "")
+                    : (entity.whatsapp || entity.mobile || "");
+                
+                const amount = due.amount - (due.paidAmount || 0);
+                
+                const data = await createRazorpayOrder({
+                    amount,
+                    dueId: due._id,
+                    entityId: (type === "hou" ? "hou/" : "mem/") + id,
+                    name: entity.name,
+                    contact,
+                    receipt_note: `Due Payment - ${due.period}`
+                });
+
+                if (!data.success) {
+                    throw new Error("Failed to create order");
+                }
+
+                // Wait for payment to complete
+                await new Promise<void>((resolve, reject) => {
+                    const options = {
+                        key: data.key,
+                        amount: data.order.amount,
+                        currency: data.order.currency,
+                        name: "Mahall Management System",
+                        description: `Due Payment - ${due.period}`,
+                        order_id: data.order.id,
+                        handler: function () {
+                            resolve();
+                        },
+                        prefill: {
+                            name: entity.name,
+                            contact
+                        },
+                        notes: {
+                            dueId: due._id,
+                            entityId: (type === "hou" ? "hou/" : "mem/") + id,
+                            entityCustomId: entity.customId,
+                            name: entity.name,
+                            contact
+                        },
+                        theme: { color: "#16a34a" }
+                    };
+
+                    const rzp = new (window as any).Razorpay(options);
+                    rzp.on("payment.failed", function (response: any) {
+                        reject(new Error(response.error?.description || "Payment failed"));
+                    });
+                    rzp.open();
+                });
+
+                // Poll for status update
+                await pollDueStatus(due._id);
+                successCount++;
+            } catch (err: any) {
+                toast.error(`Failed for ${due.period}: ${err?.message || "Something went wrong"}`);
+            }
+        }
+
+        setMultiPayProgress(null);
+        setSelectedDues(new Set());
+        setMultiPaySubmitting(false);
+        
+        if (successCount > 0) {
+            toast.success(`${successCount} of ${totalSelected} payments completed successfully!`);
+        } else {
+            toast.error("No payments were completed");
+        }
+    };
+
     const isHouse = type === "hou";
+    const payableDues = dues.filter(d => d.status !== "PAID" && d.status !== "REJECTED");
+    const totalDueAmount = payableDues.reduce((sum, d) => sum + (d.amount - (d.paidAmount || 0)), 0);
+    const selectedTotalAmount = Array.from(selectedDues).reduce((sum, dueId) => {
+        const due = dues.find(d => d._id === dueId);
+        return sum + (due ? due.amount - (due.paidAmount || 0) : 0);
+    }, 0);
 
     if (loading) {
         return (
@@ -151,7 +281,7 @@ export default function PayDuesPage() {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-muted to-background">
-            <div className="max-w-3xl mx-auto px-4 py-10">
+            <div className="max-w-3xl mx-auto px-2 py-10">
                 <div className="mb-6">
                     <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
                         <ArrowLeft className="h-4 w-4" />
@@ -161,95 +291,133 @@ export default function PayDuesPage() {
 
                 {entity && (
                     <Card className="shadow-sm border-border mb-6">
-                        <CardContent className="p-5">
+                        <CardHeader className="p-3 border-b border-border">
+                            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                                {isHouse ? (
+                                    <Building2 className="h-5 w-5 text-chart-3" />
+                                ) : (
+                                    <User className="h-5 w-5 text-chart-1" />
+                                )}
+                                {isHouse ? "House Details" : "Member Details"}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4">
                             {isHouse ? (
-                                <div className="flex items-start gap-4">
-                                    <div className="h-10 w-10 rounded-full bg-chart-3/10 flex items-center justify-center shrink-0">
-                                        <Home className="h-5 w-5 text-chart-3" />
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">House ID</p>
+                                            <p className="font-medium">{entity.customId}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">House No.</p>
+                                            <p className="font-medium">{entity.houseNumber || "-"}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Name</p>
+                                            <p className="font-medium">{entity.name}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Family</p>
+                                            <p className="font-medium">{entity.family?.name || "-"}</p>
+                                        </div>
                                     </div>
-                                    <div className="space-y-1.5 min-w-0">
-                                        <p className="font-semibold text-base truncate">{entity.name}</p>
-                                        <p className="text-xs text-muted-foreground">House ID: {entity.customId}</p>
-                                        {entity.head && (
-                                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                <User className="h-3.5 w-3.5" />
-                                                <span>Head: {entity.head.name}</span>
+                                    
+                                    {entity.address && (
+                                        <div className="pt-2 border-t border-border">
+                                            <p className="text-xs text-muted-foreground/70 mb-1">Address</p>
+                                            <div className="flex items-start gap-2 text-sm">
+                                                <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                                                <p className="font-medium">{entity.address}</p>
                                             </div>
-                                        )}
-                                        {entity.family && (
-                                            <p className="text-xs text-muted-foreground">Family: {entity.family.name}</p>
-                                        )}
-                                        {entity.address && (
-                                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                <MapPin className="h-3.5 w-3.5" />
-                                                <span>{entity.address}</span>
+                                        </div>
+                                    )}
+
+                                    {entity.head && (
+                                        <div className="pt-2 border-t border-border bg-muted/30 rounded-lg p-3">
+                                            <p className="text-xs text-muted-foreground/70 mb-1">Head of House</p>
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-10 w-10 rounded-full bg-chart-3/10 flex items-center justify-center shrink-0">
+                                                    <User className="h-5 w-5 text-chart-3" />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="font-medium truncate">{entity.head.name}</p>
+                                                    <p className="text-xs text-muted-foreground">Member ID: {entity.head.customId}</p>
+                                                </div>
                                             </div>
-                                        )}
-                                    </div>
+                                        </div>
+                                    )}
                                 </div>
                             ) : (
-                                <div className="flex items-start gap-4">
-                                    <div className="h-10 w-10 rounded-full bg-chart-1/10 flex items-center justify-center shrink-0">
-                                        <User className="h-5 w-5 text-chart-1" />
-                                    </div>
-                                    <div className="space-y-2 min-w-0 flex-1">
-                                        <p className="font-semibold text-base truncate">{entity.name}</p>
-                                        <p className="text-xs text-muted-foreground">Member ID: {entity.customId}</p>
-
-                                        <div className="grid grid-cols-2 gap-x-6 gap-y-2 pt-1">
-                                            {entity.dateOfBirth && (
-                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                    <Cake className="h-3.5 w-3.5 shrink-0" />
-                                                    <span>{new Date(entity.dateOfBirth).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} ({new Date().getFullYear() - new Date(entity.dateOfBirth).getFullYear()} years)</span>
-                                                </div>
-                                            )}
-                                            {entity.gender && (
-                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                    <User className="h-3.5 w-3.5 shrink-0" />
-                                                    <span>{entity.gender}</span>
-                                                </div>
-                                            )}
-                                            {entity.occupation && (
-                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                    <Briefcase className="h-3.5 w-3.5 shrink-0" />
-                                                    <span>{entity.occupation}</span>
-                                                </div>
-                                            )}
-                                            {entity.bloodGroup && (
-                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                    <Droplets className="h-3.5 w-3.5 shrink-0" />
-                                                    <span>{entity.bloodGroup}</span>
-                                                </div>
-                                            )}
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Member ID</p>
+                                            <p className="font-medium">{entity.customId}</p>
                                         </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Name</p>
+                                            <p className="font-medium">{entity.name}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Gender</p>
+                                            <p className="font-medium">{entity.gender}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Age</p>
+                                            <p className="font-medium">{entity.dateOfBirth ? new Date().getFullYear() - new Date(entity.dateOfBirth).getFullYear() + " years" : "-"}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Blood Group</p>
+                                            <p className="font-medium">{entity.bloodGroup}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-muted-foreground/70">Occupation</p>
+                                            <p className="font-medium">{entity.occupation || "-"}</p>
+                                        </div>
+                                    </div>
 
-                                        {entity.house && (
-                                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground pt-1">
-                                                <Building2 className="h-3.5 w-3.5 shrink-0" />
-                                                <span>House: {entity.house.name} ({entity.house.customId})</span>
+                                    {entity.house && (
+                                        <div className="pt-2 border-t border-border">
+                                            <p className="text-xs text-muted-foreground/70 mb-1">House</p>
+                                            <div className="flex items-center gap-2 text-sm">
+                                                <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                <p className="font-medium">{entity.house.name} ({entity.house.customId})</p>
                                             </div>
-                                        )}
+                                        </div>
+                                    )}
 
-                                        <div className="border-t border-border pt-2 mt-1">
-                                            <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Contact & Location</p>
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                    <Phone className="h-3.5 w-3.5 shrink-0" />
-                                                    <span>Mobile: {entity.mobile}</span>
+                                    {entity.family && (
+                                        <div className="pt-2 border-t border-border">
+                                            <p className="text-xs text-muted-foreground/70 mb-1">Family</p>
+                                            <div className="flex items-center gap-2 text-sm">
+                                                <User className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                <p className="font-medium">{entity.family.name}</p>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div className="pt-2 border-t border-border">
+                                        <p className="text-xs text-muted-foreground/70 mb-1">Contact & Location</p>
+                                        <div className="space-y-1 text-sm">
+                                            {entity.mobile && (
+                                                <div className="flex items-center gap-2">
+                                                    <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                    <span className="font-medium">Mobile: </span>{entity.mobile}
                                                 </div>
-                                                {entity.whatsapp && (
-                                                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                        <Phone className="h-3.5 w-3.5 shrink-0" />
-                                                        <span>WhatsApp: {entity.whatsapp}</span>
-                                                    </div>
-                                                )}
-                                                {entity.place && (
-                                                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                        <MapPin className="h-3.5 w-3.5 shrink-0" />
-                                                        <span>{entity.place}</span>
-                                                    </div>
-                                                )}
-                                            </div>
+                                            )}
+                                            {entity.whatsapp && (
+                                                <div className="flex items-center gap-2">
+                                                    <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                    <span className="font-medium">WhatsApp: </span>{entity.whatsapp}
+                                                </div>
+                                            )}
+                                            {entity.place && (
+                                                <div className="flex items-center gap-2">
+                                                    <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                    <span className="font-medium">Address: </span>{entity.place}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -259,8 +427,28 @@ export default function PayDuesPage() {
                 )}
 
                 <Card className="shadow-sm border-border">
-                    <CardHeader className="pb-4 border-b border-border">
+                    <CardHeader className="p-3 border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <CardTitle className="text-lg font-semibold">Collection Dues</CardTitle>
+                        <div className="flex items-center gap-3 flex-wrap">
+                            {payableDues.length > 0 && (
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <span>Total Due:</span>
+                                    <span className="font-semibold text-chart-1">₹{totalDueAmount.toLocaleString("en-IN")}</span>
+                                </div>
+                            )}
+                            {selectedDues.size > 0 && payableDues.length > 0 && (
+                                <Button 
+                                    variant="default" 
+                                    size="sm" 
+                                    className="bg-chart-3 text-white hover:bg-chart-3/90"
+                                    onClick={openMultiPayDialog}
+                                    disabled={multiPaySubmitting}
+                                >
+                                    <CreditCard className="h-4 w-4 mr-1.5" />
+                                    Pay Selected ({selectedDues.size}) - ₹{selectedTotalAmount.toLocaleString("en-IN")}
+                                </Button>
+                            )}
+                        </div>
                     </CardHeader>
                     <CardContent className="p-0">
                         {dues.length === 0 ? (
@@ -269,10 +457,19 @@ export default function PayDuesPage() {
                             <Table>
                                 <TableHeader className="bg-muted/40">
                                     <TableRow className="hover:bg-transparent border-b">
+                                        <TableHead className="h-9 w-[48px] text-center">
+                                            {payableDues.length > 0 && (
+                                                <Checkbox
+                                                    checked={selectedDues.size === payableDues.length && selectedDues.size > 0}
+                                                    onCheckedChange={handleSelectAll}
+                                                    className="h-4 w-4"
+                                                />
+                                            )}
+                                        </TableHead>
                                         <TableHead className="h-9 text-xs font-semibold">Period</TableHead>
                                         <TableHead className="h-9 text-xs font-semibold">Status</TableHead>
                                         <TableHead className="h-9 text-xs font-semibold text-right">Amount</TableHead>
-                                        <TableHead className="h-9 text-xs font-semibold text-right">Paid</TableHead>
+                                        <TableHead className="h-9 text-xs font-semibold text-right">Balance</TableHead>
                                         <TableHead className="h-9 w-[80px]"></TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -286,8 +483,27 @@ export default function PayDuesPage() {
                                                       : due.transactions[due.transactions.length - 1]?.receiptId)
                                                 : null;
 
+                                        const isPayable = due.status !== "PAID" && due.status !== "REJECTED";
+                                        const balance = due.amount - (due.paidAmount || 0);
+                                        const isSelected = selectedDues.has(due._id);
+
                                         return (
-                                            <TableRow key={due._id} className="hover:bg-muted/50 border-b last:border-0">
+                                            <TableRow 
+                                                key={due._id} 
+                                                className={cn(
+                                                    "hover:bg-muted/50 border-b last:border-0 transition-colors",
+                                                    isSelected && "bg-chart-3/5"
+                                                )}
+                                            >
+                                                <TableCell className="py-2.5 text-center">
+                                                    {isPayable && (
+                                                        <Checkbox
+                                                            checked={isSelected}
+                                                            onCheckedChange={() => toggleSelect(due._id)}
+                                                            className="h-4 w-4"
+                                                        />
+                                                    )}
+                                                </TableCell>
                                                 <TableCell className="py-2.5 text-xs font-medium">{due.period}</TableCell>
                                                 <TableCell className="py-2.5">
                                                     <Badge variant="outline" className={cn(
@@ -309,16 +525,21 @@ export default function PayDuesPage() {
                                                         </Button>
                                                     )}
                                                 </TableCell>
-                                                <TableCell className="py-2.5 text-xs font-mono text-right">₹{due.amount}</TableCell>
-                                                <TableCell className="py-2.5 text-xs font-mono text-right text-muted-foreground">
-                                                    {due.paidAmount > 0 ? `₹${due.paidAmount}` : "-"}
+                                                <TableCell className="py-2.5 text-xs font-mono text-right">
+                                                    <span className="text-muted-foreground">₹{due.amount}</span>
+                                                    {due.paidAmount > 0 && (
+                                                        <span className="ml-1 text-muted-foreground/60">/ ₹{due.paidAmount}</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="py-2.5 text-xs font-mono text-right font-medium text-chart-1">
+                                                    ₹{balance}
                                                 </TableCell>
                                                 <TableCell className="py-2.5 text-right">
                                                     {processingDues.includes(due._id) ? (
                                                         <span className="inline-flex items-center gap-1 text-[10px] text-chart-2 font-medium whitespace-nowrap">
                                                             <Loader2 className="h-3 w-3 animate-spin" /> Verifying
                                                         </span>
-                                                    ) : due.status !== "PAID" && due.status !== "REJECTED" && (
+                                                    ) : isPayable && (
                                                         <Button size="sm" variant="secondary"
                                                             className="h-7 text-[10px] px-2 bg-chart-3/10 text-chart-3 hover:bg-chart-3/20"
                                                             onClick={() => openPayDialog(due)}>
@@ -336,15 +557,18 @@ export default function PayDuesPage() {
                 </Card>
             </div>
 
+            {/* Single Payment Dialog */}
             <Dialog open={!!payingDue} onOpenChange={(open) => !open && setPayingDue(null)}>
                 <DialogContent className="sm:max-w-sm">
                     <DialogHeader>
                         <DialogTitle className="text-base">Pay Due</DialogTitle>
+                        <DialogDescription className="text-xs">Make payment for the selected period</DialogDescription>
                     </DialogHeader>
                     {payingDue && (
                         <div className="space-y-4 py-2">
                             <div className="text-sm space-y-1">
                                 <p><span className="text-muted-foreground">Period:</span> <span className="font-medium">{payingDue.period}</span></p>
+                                <p><span className="text-muted-foreground">Frequency:</span> <span className="font-medium">{payingDue.frequency}</span></p>
                                 <p><span className="text-muted-foreground">Total:</span> <span className="font-medium">₹{payingDue.amount}</span></p>
                                 {payingDue.paidAmount > 0 && (
                                     <p><span className="text-muted-foreground">Paid:</span> <span className="font-medium">₹{payingDue.paidAmount}</span></p>
@@ -364,6 +588,53 @@ export default function PayDuesPage() {
                         <Button size="sm" onClick={handlePay} disabled={submitting || paymentAmount <= 0}>
                             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                             Pay ₹{paymentAmount}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Multi Payment Dialog */}
+            <Dialog open={showMultiPayDialog} onOpenChange={(open) => !open && setShowMultiPayDialog(false)}>
+                <DialogContent className="sm:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle className="text-base">Pay Selected Dues</DialogTitle>
+                        <DialogDescription className="text-xs">
+                            Pay {selectedDues.size} selected period(s) at once
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-2">
+                        <div className="text-sm space-y-1 p-3 bg-muted/50 rounded-lg">
+                            <p className="flex justify-between">
+                                <span className="text-muted-foreground">Selected Periods:</span>
+                                <span className="font-medium">{selectedDues.size}</span>
+                            </p>
+                            <p className="flex justify-between">
+                                <span className="text-muted-foreground">Total Due:</span>
+                                <span className="font-medium text-chart-1">₹{selectedTotalAmount.toLocaleString("en-IN")}</span>
+                            </p>
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs text-muted-foreground">Payment Amount</label>
+                            <Input type="number" value={multiPayAmount}
+                                onChange={(e) => setMultiPayAmount(Number(e.target.value))}
+                                min={1} max={selectedTotalAmount} />
+                            <p className="text-[10px] text-muted-foreground">Max: ₹{selectedTotalAmount.toLocaleString("en-IN")}</p>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" size="sm" onClick={() => setShowMultiPayDialog(false)} disabled={multiPaySubmitting}>Cancel</Button>
+                        <Button size="sm" onClick={handleMultiPay} disabled={multiPaySubmitting || multiPayAmount <= 0}>
+                            {multiPaySubmitting ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                    {multiPayProgress && (
+                                        <span className="text-[11px]">
+                                            {multiPayProgress.current}/{multiPayProgress.total} - {multiPayProgress.currentPeriod}
+                                        </span>
+                                    )}
+                                </>
+                            ) : null}
+                            Pay ₹{multiPayAmount}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
