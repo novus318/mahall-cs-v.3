@@ -68,6 +68,7 @@ export default function PayablesReportPage() {
     const statusColor = (s: string) => {
         if (s === 'OVERDUE') return 'destructive';
         if (s === 'PARTIALLY_REPAID') return 'secondary';
+        if (s === 'PENDING') return 'secondary';
         return 'outline';
     };
 
@@ -79,7 +80,7 @@ export default function PayablesReportPage() {
                         Reports
                     </span>
                     <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Payables Report</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">All outstanding loans and credits the organization owes.</p>
+                    <p className="mt-2 text-sm text-muted-foreground">All outstanding loans, credits, and pending payments the organization owes.</p>
                 </div>
                 <Button size="sm" onClick={handleExport} disabled={exporting || loading}>
                     {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
@@ -110,6 +111,7 @@ export default function PayablesReportPage() {
                                 <option value="ACTIVE">Active</option>
                                 <option value="PARTIALLY_REPAID">Partially Repaid</option>
                                 <option value="OVERDUE">Overdue</option>
+                                <option value="PENDING">Pending Payments</option>
                             </select>
                         </div>
                         <Button variant="outline" size="sm" className="h-9" onClick={() => { setStartDate(''); setEndDate(''); setStatusFilter(''); }}>
@@ -169,6 +171,7 @@ export default function PayablesReportPage() {
                             <div>
                                 <p className="text-xs text-muted-foreground">Active</p>
                                 <p className="text-sm text-muted-foreground">{summary?.activeCount || 0} active / {summary?.overdueCount || 0} overdue</p>
+                                <p className="text-[11px] font-medium text-chart-4">{summary?.pendingPaymentCount || 0} pending payment(s)</p>
                             </div>
                         </div>
                     </CardContent>
